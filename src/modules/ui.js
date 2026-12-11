@@ -75,7 +75,6 @@ if ($('wbDialogInput')) {
 }
 
 const PRESET_COLORS = ['#ffffff','#fef08a','#fdba74','#f87171','#4ade80','#38bdf8','#c084fc','#f472b6'];
-const BG_PRESET_COLORS = ['#000000','#141418','#1e293b','#0f2922','#27173a','#f8fafc','#fef9c3','#e2e8f0'];
 const DEFAULT_FAV_PALETTE = [
   '#09090b', '#18181b', '#27272a', '#52525b', '#a1a1aa',
   '#e2e8f0', '#f8fafc', '#ffffff', '#fef08a', '#facc15',
@@ -95,7 +94,6 @@ let wbColorPrefs = {
 const SIDES = ['top','right','bottom','left'];
 const CORNERS = ['nw','ne','se','sw'];
 const SIDE_HANDLES = ['n','e','s','w'];
-const RESIZE_HANDLES = ['nw','ne','se','sw','n','e','s','w'];
 
 let boards = [];
 let activeBoardId = 1;
@@ -585,7 +583,7 @@ function normalizeToolbarConfig(cfg) {
 let fileHandle = null, autoSaveTimer = null;
 let isDesktopApp = false, desktopInitDone = false;
 let desktopSaveDir = '', activeFileName = 'Principal.wboard', desktopFiles = [];
-let renamingFile = null, confirmDeleteFile = null;
+let confirmDeleteFile = null;
 // Busca Ctrl+F
 let searchMatches = [], searchIdx = -1;
 

@@ -25,7 +25,6 @@ const WB_I18N = {
     // Home / Dashboard
     'dash.search_ph': 'Buscar quadros...',
     'dash.settings_tip': 'Configurações (Ctrl+,)',
-    'dash.shortcuts_tip': 'Atalhos Rápidos (F1 ou ?)',
     'dash.new_board': 'Novo Quadro',
     'dash.new_board_sub': 'Em branco ou com Template',
     'dash.new_board_tip': 'Criar novo quadro em branco ou a partir de um modelo pronto',
@@ -65,9 +64,6 @@ const WB_I18N = {
     'conn.search_ph': 'Buscar quadros...',
     'conn.new_btn': '+ Novo Quadro',
     'conn.cancel_btn': 'Cancelar',
-    'conn.cta': 'Conectar →',
-    'conn.all_connected': 'Todos os quadros salvos já estão conectados na barra superior. Crie um novo quadro abaixo.',
-    'conn.none_found': 'Nenhum quadro encontrado para "{q}".',
 
     // Top bar & Search
     'top.undo': 'Desfazer (Ctrl+Z)',
@@ -76,7 +72,6 @@ const WB_I18N = {
     'top.fit': 'Ajustar',
     'top.fit_tip': 'Centralizar conteúdo na tela',
     'top.zoom_tip': 'Clique para voltar a 100%',
-    'search.ph': 'Buscar texto, post-it...',
 
     // Popover: Cor & Grossura
     'style.title': 'Cor Padrão / Seleção',
@@ -98,11 +93,8 @@ const WB_I18N = {
     // Popover: Quadro & Interface
     'menu.board_ui': 'Quadro & Interface',
     'menu.upload_img': '🖼 Subir Imagem do PC (ou Ctrl+V)',
-    'menu.edit_bar': '🎛 Personalizar Barra de Ferramentas...',
     'menu.open_settings': '⚙ Configurações... (Ctrl+,)',
     'menu.open_shortcuts': '⌨️ Atalhos Rápidos (? / F1)',
-    'menu.note_max_w': 'Largura máx. Post-it',
-    'menu.text_max_w': 'Largura máx. Texto',
     'menu.this_board_bg': 'Fundo deste Quadro',
     'menu.bg_none': '⬛ Liso',
     'menu.bg_dots': '⠿ Pontos',
@@ -112,7 +104,6 @@ const WB_I18N = {
     'menu.link_json': '💾 Vincular JSON no PC (Auto-Save)',
     'menu.export_json': '⬇️ Exportar Cópia JSON... (Ctrl+S)',
     'menu.download_json': '⬇️ Baixar Cópia JSON (Ctrl+S)',
-    'menu.export_png': '📤 Exportar Quadro / Seleção... (Ctrl+E)',
     'menu.export_hub': '📤 Exportar Quadro / Seleção... (Ctrl+E)',
 'menu.popout': '↗ Abrir quadro em nova janela',
 'menu.popout_err': 'Não foi possível abrir a nova janela.',
@@ -216,7 +207,6 @@ const WB_I18N = {
     'cfg.tb.title': 'Ordem, Pastas e Posição das Ferramentas',
     'cfg.tb.desc': 'Organize a ordem dos botões, agrupe ferramentas em pastas expansíveis, adicione divisores ou oculte itens.',
     'cfg.tb.dock_pos': 'Posição da Barra Principal',
-    'cfg.tb.top_pos': 'Posição da Barra Superior (Zoom / Undo)',
     'cfg.tb.open_live_main': '🎛 Abrir Editor Flutuante (Barra Principal)',
     'cfg.tb.open_live_top': '🎛 Abrir Editor Flutuante (Barra Superior)',
     'cfg.tb.show_keys_lbl': 'Mostrar letra de atalho nos botões da barra',
@@ -300,8 +290,6 @@ const WB_I18N = {
     'exp.pad_none': '0px (Justa)',
     'exp.pad_std': '32px (Padrão)',
     'exp.pad_wide': '64px (Ampla)',
-    'exp.json_board': 'Salvar quadro completo (.json)',
-    'exp.json_sel': 'Salvar apenas itens da área selecionada (.json)',
     'exp.empty_warn': 'Não há itens visíveis na área escolhida para exportar.',
     'exp.clamped_note': 'Escala ajustada p/ limite seguro ({s}×)',
     'exp.res_preview': 'Saída estimada: {w} × {h} px ({n} itens)',
@@ -329,7 +317,6 @@ const WB_I18N = {
     // Home / Dashboard
     'dash.search_ph': 'Search boards...',
     'dash.settings_tip': 'Settings (Ctrl+,)',
-    'dash.shortcuts_tip': 'Quick Shortcuts (F1 or ?)',
     'dash.new_board': 'New Board',
     'dash.new_board_sub': 'Blank or from Template',
     'dash.new_board_tip': 'Create a blank board or start from a template',
@@ -369,9 +356,6 @@ const WB_I18N = {
     'conn.search_ph': 'Search boards...',
     'conn.new_btn': '+ New Board',
     'conn.cancel_btn': 'Cancel',
-    'conn.cta': 'Connect →',
-    'conn.all_connected': 'All saved boards are already connected in the titlebar. Create a new board below.',
-    'conn.none_found': 'No boards found for "{q}".',
 
     // Top bar & Search
     'top.undo': 'Undo (Ctrl+Z)',
@@ -380,7 +364,6 @@ const WB_I18N = {
     'top.fit': 'Fit',
     'top.fit_tip': 'Center content on screen',
     'top.zoom_tip': 'Click to reset to 100%',
-    'search.ph': 'Search text, sticky note...',
 
     // Popover: Style
     'style.title': 'Default / Selection Color',
@@ -402,11 +385,8 @@ const WB_I18N = {
     // Popover: Board & UI
     'menu.board_ui': 'Board & Interface',
     'menu.upload_img': '🖼 Upload Image from PC (or Ctrl+V)',
-    'menu.edit_bar': '🎛 Customize Toolbar...',
     'menu.open_settings': '⚙ Settings... (Ctrl+,)',
     'menu.open_shortcuts': '⌨️ Quick Shortcuts (? / F1)',
-    'menu.note_max_w': 'Sticky Note max width',
-    'menu.text_max_w': 'Text Box max width',
     'menu.this_board_bg': 'This Board Background',
     'menu.bg_none': '⬛ Solid',
     'menu.bg_dots': '⠿ Dots',
@@ -416,7 +396,6 @@ const WB_I18N = {
     'menu.link_json': '💾 Link JSON on PC (Auto-Save)',
     'menu.export_json': '⬇️ Export JSON Copy... (Ctrl+S)',
     'menu.download_json': '⬇️ Download JSON Copy (Ctrl+S)',
-    'menu.export_png': '📤 Export Board / Selection... (Ctrl+E)',
     'menu.export_hub': '📤 Export Board / Selection... (Ctrl+E)',
 'menu.popout': '↗ Open board in new window',
 'menu.popout_err': 'Could not open the new window.',
@@ -520,7 +499,6 @@ const WB_I18N = {
     'cfg.tb.title': 'Toolbar Order, Folders & Position',
     'cfg.tb.desc': 'Reorder tools, group them into expandable folders, insert dividers, or hide unused buttons.',
     'cfg.tb.dock_pos': 'Main Toolbar Position',
-    'cfg.tb.top_pos': 'Top Bar Position (Zoom / Undo)',
     'cfg.tb.open_live_main': '🎛 Open Floating Editor (Main Toolbar)',
     'cfg.tb.open_live_top': '🎛 Open Floating Editor (Top Bar)',
     'cfg.tb.show_keys_lbl': 'Show shortcut letter on toolbar buttons',
@@ -604,8 +582,6 @@ const WB_I18N = {
     'exp.pad_none': '0px (Tight)',
     'exp.pad_std': '32px (Standard)',
     'exp.pad_wide': '64px (Wide)',
-    'exp.json_board': 'Save full board (.json)',
-    'exp.json_sel': 'Save only items in selected area (.json)',
     'exp.empty_warn': 'No visible items found in the selected area to export.',
     'exp.clamped_note': 'Scale clamped to safe limit ({s}×)',
     'exp.res_preview': 'Estimated output: {w} × {h} px ({n} items)',
