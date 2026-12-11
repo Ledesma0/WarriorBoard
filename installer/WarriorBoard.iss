@@ -1,8 +1,8 @@
 ; WarriorBoard - Inno Setup script (Inno Setup 6, https://jrsoftware.org/isinfo.php)
-; Compile: ISCC.exe WarriorBoard.iss  -> gera Output\WarriorBoard-Setup-1.6.1.exe
+; Compile: ISCC.exe WarriorBoard.iss  -> gera Output\WarriorBoard-Setup-1.6.2.exe
 ; NAO inclui portable.txt: o modo instalado usa %APPDATA%\WarriorBoard e Documentos\WarriorBoard.
 #define AppName "WarriorBoard"
-#define AppVersion "1.6.1"
+#define AppVersion "1.6.2"
 #define AppExe "WarriorBoard.exe"
 
 [Setup]

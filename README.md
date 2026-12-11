@@ -2,7 +2,17 @@
 
 **English** | [Português (BR)](README.pt-BR.md)
 
-**WarriorBoard** is a fast, local-first infinite whiteboard desktop application for Windows, built with Python (`pywebview` / WebView2), native WinForms titlebar tabs, and an HTML5 Canvas 2D rendering engine.
+**WarriorBoard** is a fast, local-first infinite whiteboard desktop application for Windows and Linux, built with Python (`pywebview` / WebView2 on Windows, GTK/WebKitGTK on Linux) and an HTML5 Canvas 2D rendering engine.
+
+## Download & Install
+
+Grab the latest release from the [Releases](https://github.com/Ledesma0/WarriorBoard/releases) page:
+
+- **Windows:** run `WarriorBoard-Setup-<version>.exe` (installer) or `WarriorBoard.exe` (portable).
+- **Linux (Ubuntu / Debian):** download `warriorboard_<version>_all.deb` and install with:
+  ```bash
+  sudo apt install ./warriorboard_<version>_all.deb
+  ```
 
 ## Features
 
@@ -31,9 +41,8 @@ WarriorBoard/
 ## Running from Source
 
 ### Requirements
-- Windows 10/11 with Microsoft Edge WebView2 Runtime
-- Python 3.12+
-- Python packages: `pywebview`, `pyinstaller` (only needed to build `.exe`)
+- **Linux:** Python 3.12+, `python3-webview`, `python3-gi`, `gir1.2-webkit2-4.1`, `xdg-utils`
+- **Windows:** Windows 10/11 with Microsoft Edge WebView2 Runtime, Python 3.12+, `pywebview` (`pyinstaller` only needed to build `.exe`)
 
 ```powershell
 # 1. Generate src/warriorboard.html from src/modules/

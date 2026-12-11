@@ -2,7 +2,17 @@
 
 [English](README.md) | **Português (BR)**
 
-**WarriorBoard** é um aplicativo desktop de quadro branco infinito, rápido e 100% local para Windows, construído com Python (`pywebview` / WebView2), barra de título com abas nativas (WinForms) e motor gráfico em HTML5 Canvas 2D.
+**WarriorBoard** é um aplicativo desktop de quadro branco infinito, rápido e 100% local para Windows e Linux, construído com Python (`pywebview` / WebView2 no Windows, GTK/WebKitGTK no Linux) e motor gráfico em HTML5 Canvas 2D.
+
+## Download e Instalação
+
+Baixe a versão mais recente na página de [Releases](https://github.com/Ledesma0/WarriorBoard/releases):
+
+- **Windows:** execute `WarriorBoard-Setup-<versão>.exe` (instalador) ou `WarriorBoard.exe` (portátil).
+- **Linux (Ubuntu / Debian):** baixe o arquivo `warriorboard_<versão>_all.deb` e instale com:
+  ```bash
+  sudo apt install ./warriorboard_<versão>_all.deb
+  ```
 
 ## Recursos
 
@@ -31,9 +41,8 @@ WarriorBoard/
 ## Executando a partir do Código-Fonte
 
 ### Requisitos
-- Windows 10/11 com Microsoft Edge WebView2 Runtime
-- Python 3.12+
-- Pacotes Python: `pywebview`, `pyinstaller` (necessário apenas para gerar o `.exe`)
+- **Linux:** Python 3.12+, `python3-webview`, `python3-gi`, `gir1.2-webkit2-4.1`, `xdg-utils`
+- **Windows:** Windows 10/11 com Microsoft Edge WebView2 Runtime, Python 3.12+, `pywebview` (`pyinstaller` necessário apenas para gerar o `.exe`)
 
 ```powershell
 # 1. Gerar src/warriorboard.html a partir de src/modules/

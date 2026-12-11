@@ -1,5 +1,5 @@
 // ---------- INTERNACIONALIZAÇÃO (PT-BR / EN) ----------
-const WB_APP_VERSION = '1.6.1';
+const WB_APP_VERSION = '1.6.2';
 
 const WB_DEFAULT_SHORTCUTS = {
   select: 'v',
