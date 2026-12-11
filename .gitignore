@@ -1,0 +1,29 @@
+# Dados pessoais e runtime local
+quadros/
+quadros_pre_wboard_backup/
+config.json
+portable.txt
+.cache/
+*.log
+*.lnk
+
+# Artefatos gerados de build e bundle
+src/warriorboard.html
+WarriorBoard.exe
+installer/Output/
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS / Editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/

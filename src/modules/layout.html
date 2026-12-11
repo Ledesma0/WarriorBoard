@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WarriorBoard</title>
+<style>
+{{STYLES}}
+</style>
+</head>
+<body>
+
+<!-- BARRA SUPERIOR PERSONALIZÁVEL: Busca + Zoom + Histórico -->
+<div id="topRight" data-dock="top" data-orient="h">
+  <div id="topRightBody">
+    <div class="tr-pill" id="historyPill">
+      <button id="undoBtn" data-i18n-title="top.undo" title="Desfazer (Ctrl+Z)">↶</button>
+      <button id="redoBtn" data-i18n-title="top.redo" title="Refazer (Ctrl+Y)">↷</button>
+    </div>
+
+    <div class="tr-pill" id="statusPill">
+      <button id="searchBtn" data-i18n-title="top.search_tip" title="Buscar texto no quadro (Ctrl+F)">🔍</button>
+      <button id="fitBtn" data-i18n="top.fit" data-i18n-title="top.fit_tip" title="Centralizar conteúdo">Ajustar</button>
+      <span id="zoomVal" data-i18n-title="top.zoom_tip" title="Clique para voltar a 100%">100%</span>
+    </div>
+  </div>
+
+  <div id="topRightControls">
+    <div id="topRightSideBtns">
+      <button id="trEditBtn" title="Editar barra superior (ordem, ocultar e posição)">✎</button>
+      <button id="trOrientBtn" title="Alternar barra superior entre Horizontal e Vertical"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
+      <button id="trCollapseBtn" title="Recolher / Mostrar barra superior">›</button>
+    </div>
+    <span class="bar-grip" id="topRightGrip" title="Arraste para mover a barra superior (duplo clique restaura)">⋮⋮</span>
+  </div>
+</div>
+
+
+<!-- BUSCA RÁPIDA (Ctrl+F) -->
+<div id="searchBox">
+  <span>🔍</span>
+  <input type="text" id="searchInput" placeholder="Buscar texto, post-it...">
+  <span id="searchCount">0/0</span>
+  <button id="searchPrev" style="padding:4px 7px" title="Anterior (Shift+Enter)">▲</button>
+  <button id="searchNext" style="padding:4px 7px" title="Próximo (Enter)">▼</button>
+  <button id="searchClose" style="padding:4px 7px" title="Fechar (Esc)">✕</button>
+</div>
+
+<!-- INDICADOR DE ENCAIXE DA BARRA NAS BORDAS -->
+<div id="dockSnapPreview"></div>
+
+<!-- BARRA DE FERRAMENTAS PERSONALIZÁVEL -->
+<div id="rightDock" data-dock="right" data-orient="v">
+  <div id="dockTopControls">
+    <div class="bar-grip" id="barDragGrip" title="Arraste para mover a barra livremente pela tela">⋮⋮</div>
+    <div id="dockSideBtns">
+      <button id="editBarBtn" title="Editar barra de ferramentas (ordem, abas, ocultar e posição)">✎</button>
+      <button id="orientBarBtn" title="Alternar barra entre Vertical e Horizontal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
+      <button id="collapseBtn" title="Recolher / Mostrar barra de ferramentas">›</button>
+    </div>
+  </div>
+  <div id="toolBar"></div>
+</div>
+
+<!-- ABAS EXPANSÍVEIS POR CATEGORIA (Geradas dinamicamente) -->
+<div id="flyoutsContainer"></div>
+
+<!-- PAINEL DE PERSONALIZAÇÃO DA BARRA DE FERRAMENTAS -->
+<div id="toolbarEditor">
+  <div id="tbEditorHdr" style="display:flex;align-items:center;justify-content:space-between;cursor:move">
+    <span class="pop-title" style="margin:0;color:#93c5fd">🎛 Editar Barra de Ferramentas</span>
+    <button id="closeBarEditorBtn" class="on" style="padding:3px 9px;font-size:11.5px">Concluir</button>
+  </div>
+
+  <div>
+    <div class="pop-title" style="margin-bottom:4px">Posição na Tela</div>
+    <div style="display:flex;gap:4px;align-items:center">
+      <div class="seg-btns" style="flex:1">
+        <button data-dock-btn="left" style="flex:1" title="Encaixar na esquerda">⬅ Esq</button>
+        <button data-dock-btn="top" style="flex:1" title="Encaixar no topo">⬆ Topo</button>
+        <button data-dock-btn="bottom" style="flex:1" title="Encaixar embaixo">⬇ Base</button>
+        <button data-dock-btn="right" style="flex:1" title="Encaixar na direita">➡ Dir</button>
+      </div>
+      <div class="seg-btns" id="tbOrientWrap" title="Orientação da barra">
+        <button data-orient-btn="v" title="Vertical">↕</button>
+        <button data-orient-btn="h" title="Horizontal">↔</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:5px">
+    <button id="tbAddGroupBtn" style="flex:1;padding:5px 7px;font-size:11.5px">📁 + Nova Aba</button>
+    <button id="tbAddSepBtn" style="flex:1;padding:5px 7px;font-size:11.5px">➖ + Divisor</button>
+    <button id="tbResetBtn" style="padding:5px 8px;font-size:11.5px;color:#fca5a5" title="Restaurar barra original">↺ Padrão</button>
+  </div>
+
+  <div style="font-size:11px;color:#71717a;line-height:1.3">
+    Arraste itens ou use <b>↑ ↓</b> para ordenar, <b>📁/📤</b> para agrupar ou tirar de abas, <b>➖</b> para separar em blocos e <b>👁</b> para ocultar.
+  </div>
+
+  <div id="tbEditorList"></div>
+</div>
+
+<!-- PAINEL DE PERSONALIZAÇÃO DA BARRA SUPERIOR -->
+<div id="topBarEditor">
+  <div id="trEditorHdr" style="display:flex;align-items:center;justify-content:space-between;cursor:move">
+    <span class="pop-title" style="margin:0;color:#93c5fd">🎛 Editar Barra Superior</span>
+    <button id="closeTopBarEditorBtn" class="on" style="padding:3px 9px;font-size:11.5px">Concluir</button>
+  </div>
+
+  <div>
+    <div class="pop-title" style="margin-bottom:4px">Posição na Tela</div>
+    <div style="display:flex;gap:4px;align-items:center">
+      <div class="seg-btns" style="flex:1">
+        <button data-tr-dock-btn="left" style="flex:1" title="Encaixar na esquerda">⬅ Esq</button>
+        <button data-tr-dock-btn="top" style="flex:1" title="Encaixar no topo">⬆ Topo</button>
+        <button data-tr-dock-btn="bottom" style="flex:1" title="Encaixar embaixo">⬇ Base</button>
+        <button data-tr-dock-btn="right" style="flex:1" title="Encaixar na direita">➡ Dir</button>
+      </div>
+      <div class="seg-btns" id="trOrientWrap" title="Orientação da barra superior">
+        <button data-tr-orient-btn="v" title="Vertical">↕</button>
+        <button data-tr-orient-btn="h" title="Horizontal">↔</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:5px">
+    <button id="trAddSepBtn" style="flex:1;padding:5px 7px;font-size:11.5px">➖ + Divisor</button>
+    <button id="trResetBtn" style="padding:5px 8px;font-size:11.5px;color:#fca5a5" title="Restaurar barra superior original">↺ Padrão</button>
+  </div>
+
+  <div style="font-size:11px;color:#71717a;line-height:1.3">
+    Arraste itens ou use <b>↑ ↓</b> para ordenar, <b>➖</b> para separar em blocos e <b>👁</b> para ocultar.
+  </div>
+
+  <div id="trEditorList"></div>
+</div>
+
+<!-- POPOVER: Cor & Grossura -->
+<div class="popover" id="stylePopover" style="width:242px">
+  <div id="styleQuickThemesWrap" class="wb-qthemes-wrap" style="display:none;margin-bottom:7px"></div>
+  <div class="pop-title" data-i18n="style.title">Cor Padrão / Seleção</div>
+  <div id="styleTargetRow" style="display:none;margin-bottom:6px">
+    <div class="seg-btns" style="width:100%">
+      <button id="targetFillBtn" class="on" style="flex:1" data-i18n="style.fill_btn">🎨 Interna</button>
+      <button id="targetBorderBtn" style="flex:1" data-i18n="style.border_btn">▢ Borda</button>
+    </div>
+  </div>
+  <div id="styleChecklistTargetRow" style="display:none;margin-bottom:6px">
+    <div class="seg-btns" style="width:100%">
+      <button data-cltarget="bg" class="on" style="flex:1" title="Cor de fundo da Checklist">Fundo</button>
+      <button data-cltarget="header" style="flex:1" title="Cor do cabeçalho da Checklist">Cabeç.</button>
+      <button data-cltarget="task" style="flex:1" title="Cor de cada tarefa">Tarefa</button>
+      <button data-cltarget="border" style="flex:1" title="Cor da borda da Checklist">Borda</button>
+    </div>
+  </div>
+  <div id="styleTableScopeRow" style="display:none;margin-bottom:8px">
+    <div class="seg-btns" style="width:100%">
+      <button data-tscope="table" class="on" style="flex:1">Tabela</button>
+      <button data-tscope="row" style="flex:1">Linha</button>
+      <button data-tscope="col" style="flex:1">Coluna</button>
+      <button data-tscope="cell" style="flex:1">Célula</button>
+    </div>
+  </div>
+  <div id="colsGrid" class="wb-pal-wrap"></div>
+  <div id="customColsGrid" style="display:none"></div>
+  <div class="ctrl-row" style="margin-top:8px">
+    <span data-i18n="style.custom_col">Personalizada</span>
+    <label class="color-picker-wrap" title="Escolher qualquer cor RGB">
+      <input type="color" id="colorPicker" value="#38bdf8">
+      <span class="color-picker-inner" id="pickerPreview">+</span>
+    </label>
+  </div>
+  <div class="ctrl-row">
+    <span data-i18n="style.stroke">Grossura</span>
+    <input type="range" id="strokeRange" min="1" max="20" value="3">
+    <span class="ctrl-val" id="strokeVal">3px</span>
+  </div>
+  <div class="ctrl-row">
+    <span data-i18n="style.new_arrows">Novas setas</span>
+    <div class="seg-btns">
+      <button id="defStraightBtn" data-i18n="style.straight">╱ Reta</button>
+      <button id="defCurvedBtn" class="on" data-i18n="style.curved">∿ Curva</button>
+    </div>
+  </div>
+  <div class="ctrl-row">
+    <span data-i18n="style.arrow_head">Ponta da seta</span>
+    <input type="range" id="defHeadSizeRange" min="6" max="48" value="14">
+    <span class="ctrl-val" id="defHeadSizeVal">14px</span>
+  </div>
+  <div class="ctrl-row">
+    <span data-i18n="style.def_font">Fonte padrão</span>
+    <select id="defFontFamily" class="tcalc-sel" style="flex:1;max-width:132px"></select>
+  </div>
+  <div class="ctrl-row">
+    <span data-i18n="style.font_size">Tam. fonte</span>
+    <div style="display:flex;align-items:center;gap:4px">
+      <input type="number" id="defFontSizeInput" min="1" max="999" step="1" value="20" style="width:58px;background:#18181b;color:#f4f4f5;border:1px solid #3f3f46;border-radius:6px;padding:3px 6px;font-size:12px;text-align:right;outline:none" title="Digitar tamanho padrão da fonte (px)">
+      <span style="font-size:11px;color:#a1a1aa">px</span>
+    </div>
+  </div>
+</div>
+
+<!-- POPOVER: Menu Geral (Subir Imagem, Configurações, Limites Post-it/Texto, Fundo por Quadro, Arquivo & Exportação) -->
+<div class="popover" id="filePopover" style="width:268px">
+  <div class="pop-title" data-i18n="menu.board_ui">Quadro & Interface</div>
+  <div class="menu-list" style="margin-bottom:6px">
+    <button id="uploadImgBtn" data-i18n="menu.upload_img">🖼 Subir Imagem do PC (ou Ctrl+V)</button>
+    <button id="openSettingsMenuBtn" data-i18n="menu.open_settings">⚙ Configurações... (Ctrl+,)</button>
+    <button id="openShortcutsMenuBtn" data-i18n="menu.open_shortcuts">⌨️ Atalhos Rápidos (? / F1)</button>
+  </div>
+    <div class="pop-title" data-i18n="menu.this_board_bg">Fundo deste Quadro</div>
+  <div class="seg-btns" style="width:100%;margin-bottom:8px">
+    <button data-bg="none" style="flex:1" data-i18n="menu.bg_none">⬛ Liso</button>
+    <button data-bg="dots" class="on" style="flex:1" data-i18n="menu.bg_dots">⠿ Pontos</button>
+    <button data-bg="grid" style="flex:1" data-i18n="menu.bg_grid">▦ Grade</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:11.5px;color:#a1a1aa" data-i18n="menu.bg_color">Cor do fundo</span>
+      <label class="color-picker-wrap" title="Escolher qualquer cor de fundo para este quadro">
+        <input type="color" id="bgColorPicker" value="#000000">
+        <span class="color-picker-inner" id="bgPickerPreview">+</span>
+      </label>
+    </div>
+    <div class="wb-pal-wrap" id="bgColsGrid"></div>
+  </div>
+  <div class="pop-title" data-i18n="menu.file_export">Arquivo & Exportação</div>
+  <div class="menu-list">
+    <button id="linkFileBtn" data-i18n="menu.link_json">💾 Vincular JSON no PC (Auto-Save)</button>
+    <button id="downloadJsonBtn" data-i18n="menu.download_json">⬇️ Baixar Cópia JSON (Ctrl+S)</button>
+    <button id="exportPngBtn" data-i18n="menu.export_hub">📤 Exportar Quadro / Seleção... (Ctrl+E)</button>
+    <button id="popoutBtn" data-i18n="menu.popout">↗ Abrir quadro em nova janela</button>
+    <button id="saveAsTemplateBtn" data-i18n="menu.save_template">✨ Salvar Quadro como Template...</button>
+    <div class="sep-h" style="width:100%;margin:4px 0"></div>
+    <button id="clearBoardBtn" style="color:#f87171" data-i18n="menu.clear_board">🗑 Limpar Quadro Atual</button>
+  </div>
+</div>
+
+<!-- BARRA CONTEXTUAL FLUTUANTE (COMPACTA COM BOTÕES EXPANSÍVEIS PARA CIMA) -->
+<div id="ctxBar">
+  <span id="ctxType" style="color:#a1a1aa;font-weight:600;padding:0 3px"></span>
+
+  <button id="ctxBtnColors" class="ctx-exp-btn" style="display:none" title="Cores de fundo, borda, preenchimento e espessura">
+    Cores <span class="exp-caret">▴</span>
+  </button>
+  <button id="ctxTableCalc" class="ctx-exp-btn" style="display:none" title="Abrir aba de cálculos (somar, subtrair, multiplicar, dividir) acima da barra">
+    🧮 Cálculos <span class="exp-caret">▴</span>
+  </button>
+  <button id="ctxBtnExpand" class="ctx-exp-btn" style="display:none" title="Expandir ou reduzir linhas e colunas da tabela">
+    Expandir <span class="exp-caret">▴</span>
+  </button>
+  <button id="ctxBtnSort" class="ctx-exp-btn" style="display:none" title="Ordenar linhas por ordem alfabética ou numérica">
+    Ordenação <span class="exp-caret">▴</span>
+  </button>
+  <button id="ctxBtnFont" class="ctx-exp-btn" style="display:none" title="Estilo da fonte, tamanho, cor da escrita, negrito, itálico, sublinhado e alinhamento">
+    Fonte <span class="exp-caret">▴</span>
+  </button>
+  <button id="ctxBtnArrow" class="ctx-exp-btn" style="display:none" title="Opções de setas">
+    Seta <span class="exp-caret">▴</span>
+  </button>
+
+  <button id="ctxEdit" style="display:none;padding:4px 8px" title="Editar texto / itens (Enter)">✏️</button>
+  <button id="ctxCropMode" style="display:none;padding:4px 8px" title="Ativar / Desativar recorte nas bordas da imagem">✂️ Cortar</button>
+  <button id="ctxResetCrop" style="display:none;padding:4px 8px" title="Restaurar partes cortadas da imagem">✂️ Reset corte</button>
+  <button id="ctxResetRot" style="display:none;padding:4px 7px" title="Zerar rotação para 0°">0°</button>
+  <button id="ctxGroup" style="display:none;padding:4px 8px" title="Agrupar / Desagrupar (Ctrl+G)">🔗 Grupo</button>
+  <button id="ctxExport" style="padding:4px 7px" title="Exportar Seleção / Frame em PNG, PDF ou JSON (Ctrl+E)">📤</button>
+  <button id="ctxLink" style="padding:4px 7px" title="Adicionar ou editar link clicável (URL)">🔗</button>
+  <button id="ctxFront" style="padding:4px 7px" title="Trazer para frente (])">⬆</button>
+  <button id="ctxBack" style="padding:4px 7px" title="Enviar para trás ([)">⬇</button>
+  <button id="ctxLock" style="padding:4px 7px" title="Bloquear / Desbloquear posição (Ctrl+L)">🔓</button>
+  <button id="ctxDup" style="padding:4px 7px" title="Duplicar (Ctrl+D)">⧉</button>
+  <button id="ctxDel" style="padding:4px 7px;color:#f87171" title="Excluir (Delete)">🗑</button>
+</div>
+
+<!-- CAIXAS EXPANSÍVEIS PARA CIMA DA BARRA CONTEXTUAL -->
+<div class="ctx-pop" id="ctxPopColors" style="width:248px">
+  <div class="ctx-pop-title">🎨 Cores &amp; Borda</div>
+  <div id="ctxQuickThemesWrap" class="wb-qthemes-wrap" style="display:none"></div>
+
+  <div class="seg-btns" id="ctxChecklistTargetWrap" style="display:none;width:100%">
+    <button data-cltarget="bg" class="on" style="flex:1" title="Cor de fundo da Checklist">Fundo</button>
+    <button data-cltarget="header" style="flex:1" title="Cor do cabeçalho da Checklist">Cabeçalho</button>
+    <button data-cltarget="task" style="flex:1" title="Cor individual da tarefa">Tarefa</button>
+    <button data-cltarget="border" style="flex:1" title="Cor da borda da Checklist">Borda</button>
+  </div>
+
+  <div id="ctxChecklistTaskBox" style="display:none;flex-direction:column;gap:5px;width:100%;background:#121218;border:1px solid #2b2b38;border-radius:8px;padding:6px">
+    <div style="display:flex;align-items:center;gap:5px">
+      <select id="ctxChecklistTaskSel" class="tcalc-sel" style="flex:1;padding:3px 5px;font-size:11px" title="Escolher qual tarefa colorir"></select>
+      <button id="ctxClearChecklistTaskCol" style="display:none;padding:2px 6px;font-size:10.5px" title="Limpar cor personalizada da tarefa">↺</button>
+    </div>
+    <div class="seg-btns" style="width:100%">
+      <button data-cltasksub="bg" class="on" style="flex:1;font-size:10.5px">Fundo da Tarefa</button>
+      <button data-cltasksub="tc" style="flex:1;font-size:10.5px">Texto da Tarefa</button>
+    </div>
+  </div>
+
+  <div id="ctxChecklistAddBtnRow" style="display:none;align-items:center;justify-content:space-between;gap:6px;width:100%">
+    <span style="font-size:11px;color:#a1a1aa">Botão "+ Adicionar"</span>
+    <div class="seg-btns">
+      <button id="clAddBlackBtn" class="on" style="padding:3px 8px;font-size:11px" title="Botão + Adicionar tarefa na cor Preta">⬛ Preto</button>
+      <button id="clAddWhiteBtn" style="padding:3px 8px;font-size:11px" title="Botão + Adicionar tarefa na cor Branca">⬜ Branco</button>
+    </div>
+  </div>
+
+  <div class="seg-btns" id="ctxDualTargetWrap" style="display:none;width:100%">
+    <button id="ctxTargetFillBtn" class="on" style="flex:1">🎨 Fundo</button>
+    <button id="ctxTargetBorderBtn" style="flex:1">▢ Borda</button>
+  </div>
+
+  <div class="seg-btns" id="ctxTableScopeWrap" style="display:none;width:100%" title="Escolher onde aplicar a cor na tabela">
+    <button data-tscope="table" class="on" style="flex:1" title="Tabela inteira">Tabela</button>
+    <button data-tscope="row" style="flex:1" title="Linha da célula selecionada">Linha</button>
+    <button data-tscope="col" style="flex:1" title="Coluna da célula selecionada">Coluna</button>
+    <button data-tscope="cell" style="flex:1" title="Apenas a célula selecionada">Célula</button>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%" id="ctxLegacyPickersRow">
+    <div class="ctrl-group" id="ctxColorGroup" style="flex:1;justify-content:space-between">
+      <span id="ctxColorLbl">Fundo</span>
+      <div style="display:inline-flex;align-items:center;gap:4px">
+        <label class="color-picker-wrap" id="ctxColorWrap" title="Escolher cor personalizada" style="width:22px;height:22px">
+          <input type="color" id="ctxColor" value="#ffffff">
+          <span class="color-picker-inner" id="ctxColorDot" style="font-size:10px">🎨</span>
+        </label>
+        <button id="ctxClearCellColor" style="display:none;padding:2px 5px;font-size:10.5px" title="Limpar cor personalizada">↺</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctxBorderColorGroup" style="display:none;flex:1;justify-content:space-between">
+      <span>Borda</span>
+      <label class="color-picker-wrap" id="ctxBorderColorWrap" title="Mudar cor da borda" style="width:22px;height:22px">
+        <input type="color" id="ctxBorderColor" value="#ffffff">
+        <span class="color-picker-inner" id="ctxBorderColorDot" style="font-size:10px">▢</span>
+      </label>
+    </div>
+  </div>
+
+  <div id="ctxPaletteMount" class="wb-pal-wrap"></div>
+
+  <div class="seg-btns" id="ctxFillWrap" style="display:none;width:100%" title="Preenchimento da forma">
+    <button data-fill="none" style="flex:1" title="Vazada (só borda)">▢ Vazada</button>
+    <button data-fill="soft" style="flex:1" title="Translúcida">▨ Suave</button>
+    <button data-fill="solid" style="flex:1" title="Cor sólida">◼ Sólida</button>
+  </div>
+  <div class="ctrl-group" id="ctxStrokeWrap" style="display:none;width:100%;justify-content:space-between">
+    <span>Tam. Borda</span>
+    <input type="range" id="ctxStroke" min="0" max="20" value="3" style="flex:1">
+    <span class="ctrl-val" id="ctxStrokeVal">3px</span>
+  </div>
+</div>
+
+<div class="ctx-pop" id="ctxPopExpand">
+  <div class="ctx-pop-title">⊞ Linhas &amp; Colunas</div>
+  <div class="ctx-grid-2x2" id="ctxTableWrap">
+    <button id="ctxAddRow" title="Adicionar linha na tabela">+ Linha</button>
+    <button id="ctxDelRow" title="Remover última linha">− Linha</button>
+    <button id="ctxAddCol" title="Adicionar coluna na tabela">+ Col</button>
+    <button id="ctxDelCol" title="Remover última coluna">− Col</button>
+  </div>
+</div>
+
+<div class="ctx-pop" id="ctxPopSort">
+  <div class="ctx-pop-title">⇅ Ordenação</div>
+  <div class="ctx-grid-2x2" id="ctxSortWrap">
+    <button id="ctxSortAZ" title="Ordem Alfabética (A → Z, ignorando quantidade inicial)">A↓Z</button>
+    <button id="ctxSortZA" title="Ordem Alfabética Inversa (Z → A)">Z↓A</button>
+    <button id="ctxSort19" title="Ordem Numérica Crescente (Menor → Maior)">1↓9</button>
+    <button id="ctxSort91" title="Ordem Numérica Decrescente (Maior → Menor)">9↓1</button>
+  </div>
+</div>
+
+<div class="ctx-pop" id="ctxPopFont" style="min-width:244px">
+  <div class="ctx-pop-title">🔤 Fonte &amp; Escrita</div>
+  <div class="seg-btns" id="ctxFontTableScopeWrap" style="display:none;width:100%" title="Escolher onde aplicar cor da escrita e alinhamento na tabela">
+    <button data-tscope="table" class="on" style="flex:1" title="Tabela inteira">Tabela</button>
+    <button data-tscope="row" style="flex:1" title="Linha da célula selecionada">Linha</button>
+    <button data-tscope="col" style="flex:1" title="Coluna da célula selecionada">Coluna</button>
+    <button data-tscope="cell" style="flex:1" title="Apenas a célula selecionada">Célula</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <span style="font-size:11.5px;color:#a1a1aa">Estilo</span>
+    <select id="ctxFontFamily" class="tcalc-sel" style="flex:1;padding:4px 6px" title="Escolher tipo de fonte"></select>
+  </div>
+  <div class="ctrl-group" id="ctxFontWrap" style="width:100%;justify-content:space-between;gap:6px">
+    <span>Tamanho</span>
+    <input type="range" id="ctxFont" min="1" max="200" value="20" style="flex:1">
+    <div style="display:inline-flex;align-items:center;gap:3px;flex-shrink:0">
+      <input type="number" id="ctxFontInput" min="1" max="999" step="1" value="20" style="width:52px;background:#18181b;color:#f4f4f5;border:1px solid #3f3f46;border-radius:5px;padding:2px 5px;font-size:11.5px;text-align:right;outline:none" title="Digite qualquer tamanho de fonte (px)">
+      <span style="font-size:10.5px;color:#a1a1aa">px</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+    <div class="ctrl-group" id="ctxTextColorGroup" style="padding:3px 7px">
+      <span>Escrita</span>
+      <label class="color-picker-wrap" id="ctxTextColorWrap" title="Mudar cor da escrita" style="width:22px;height:22px">
+        <input type="color" id="ctxTextColor" value="#ffffff">
+        <span class="color-picker-inner" id="ctxTextColorDot" style="font-size:10px">A</span>
+      </label>
+      <button id="ctxClearTextColor" style="display:none;padding:2px 5px;font-size:10.5px" title="Voltar para cor automática da escrita">↺</button>
+    </div>
+    <div class="seg-btns" id="ctxFmtWrap">
+      <button id="ctxBold" title="Negrito"><b>B</b></button>
+      <button id="ctxItalic" title="Itálico"><i>I</i></button>
+      <button id="ctxUnderline" title="Sublinhado"><span style="text-decoration:underline;font-weight:600">U</span></button>
+      <button id="ctxTextBg" style="display:none" title="Fundo destacado atrás do texto">🅰</button>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px" id="ctxAlignRow">
+    <span style="font-size:11.5px;color:#a1a1aa">Alinhar</span>
+    <div class="seg-btns" id="ctxAlignWrap" style="flex:1" title="Alinhamento do texto">
+      <button id="ctxAlignL" style="flex:1;display:inline-flex;align-items:center;justify-content:center" title="Alinhar à esquerda">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"/><line x1="2" y1="8" x2="10" y2="8"/><line x1="2" y1="12.5" x2="13" y2="12.5"/></svg>
+      </button>
+      <button id="ctxAlignC" style="flex:1;display:inline-flex;align-items:center;justify-content:center" title="Centralizar texto">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"/><line x1="4" y1="8" x2="12" y2="8"/><line x1="3" y1="12.5" x2="13" y2="12.5"/></svg>
+      </button>
+      <button id="ctxAlignR" style="flex:1;display:inline-flex;align-items:center;justify-content:center" title="Alinhar à direita">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="3" y1="12.5" x2="14" y2="12.5"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="ctx-pop" id="ctxPopArrow">
+  <div class="ctx-pop-title" id="ctxArrowPopTitle">↔ Opções de Linha / Seta</div>
+  <div style="display:flex;align-items:center;gap:6px" id="ctxCurveRow">
+    <div class="seg-btns" id="ctxCurveWrap" style="display:none;flex:1">
+      <button id="ctxStraight" style="flex:1" title="Seta reta">╱ Reta</button>
+      <button id="ctxCurved" style="flex:1" title="Seta curva">∿ Curva</button>
+    </div>
+    <button id="ctxResetBend" style="display:none;padding:4px 7px;font-size:11px" title="Resetar curvatura manual">↺</button>
+  </div>
+  <div class="seg-btns" id="ctxLineStyleWrap" style="display:none;width:100%" title="Estilo do traço da linha/seta">
+    <button data-lstyle="solid" style="flex:1" title="Linha contínua">───</button>
+    <button data-lstyle="dashed" style="flex:1" title="Linha tracejada">- - -</button>
+    <button data-lstyle="dotted" style="flex:1" title="Linha pontilhada">· · ·</button>
+  </div>
+  <div class="seg-btns" id="ctxHeadsWrap" style="display:none;width:100%" title="Pontas da seta">
+    <button data-heads="none" style="flex:1" title="Sem ponta">—</button>
+    <button data-heads="end" style="flex:1" title="Ponta no fim">→</button>
+    <button data-heads="start" style="flex:1" title="Ponta no início">←</button>
+    <button data-heads="both" style="flex:1" title="Seta nos dois lados">↔</button>
+  </div>
+  <div class="ctrl-group" id="ctxHeadSizeWrap" style="display:none;width:100%;justify-content:space-between" title="Tamanho da ponta da seta">
+    <span>Ponta</span>
+    <input type="range" id="ctxHeadSize" min="6" max="48" value="14" style="flex:1">
+    <span class="ctrl-val" id="ctxHeadSizeVal">14px</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;width:100%" id="ctxArrowBorderRow">
+    <div class="ctrl-group" id="ctxArrowBorderColGroup" style="padding:3px 7px" title="Cor da borda da seta/conector">
+      <span>Borda</span>
+      <label class="color-picker-wrap" style="width:20px;height:20px">
+        <input type="color" id="ctxArrowBorderCol" value="#000000">
+        <span class="color-picker-inner" id="ctxArrowBorderDot" style="font-size:9px">▢</span>
+      </label>
+    </div>
+    <div class="ctrl-group" id="ctxArrowBorderWWrap" style="flex:1;justify-content:space-between" title="Espessura da borda da seta (0 = sem borda)">
+      <input type="range" id="ctxArrowBorderW" min="0" max="10" value="0" style="flex:1">
+      <span class="ctrl-val" id="ctxArrowBorderWVal">0px</span>
+    </div>
+  </div>
+  <div style="display:none;flex-direction:column;gap:5px;width:100%;padding-top:4px;border-top:1px solid #2a2a36" id="ctxFixedRow">
+    <button id="ctxFixedToggle" style="width:100%;padding:5px 8px;font-size:11.5px;font-weight:600" title="Gruda os dois itens conectados próximos entre si para moverem juntos">🧲 Grudar itens (Seta Fixa)</button>
+    <div class="ctrl-group" id="ctxFixedGapWrap" style="display:none;width:100%;justify-content:space-between" title="Distância entre os itens grudados">
+      <span>Distância</span>
+      <input type="range" id="ctxFixedGap" min="6" max="40" value="14" style="flex:1">
+      <span class="ctrl-val" id="ctxFixedGapVal">14px</span>
+    </div>
+  </div>
+</div>
+
+<!-- MENU DE BOTÃO DIREITO -->
+<div id="ctxMenu"></div>
+
+<!-- CALCULADORA FLUTUANTE PERSONALIZÁVEL -->
+<div id="calcWindow" class="wb-resizable">
+  <div id="calcHeader" title="Arraste esta barra para mover a calculadora">
+    <span class="calc-title">
+      <span>🧮 Calc</span>
+    </span>
+    <div class="calc-hbtns">
+      <button id="calcGearBtn" title="Configurações da calculadora (cores e travar)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button id="calcCloseBtn" title="Fechar calculadora">✕</button>
+    </div>
+  </div>
+  <div id="calcSettingsBar">
+    <div class="calc-settings-row">
+      <label class="calc-col-pick" title="Cor de fundo da calculadora">
+        <span>Fundo</span>
+        <input type="color" id="calcBgColInp" value="#181820">
+      </label>
+      <label class="calc-col-pick" title="Cor dos botões">
+        <span>Botões</span>
+        <input type="color" id="calcBtnColInp" value="#272734">
+      </label>
+      <label class="calc-col-pick" title="Cor dos números e visor">
+        <span>Números</span>
+        <input type="color" id="calcNumColInp" value="#f4f4f5">
+      </label>
+      <button id="calcResetThemeBtn" style="padding:2px 6px;font-size:11px" title="Restaurar cores padrão">↺</button>
+    </div>
+    <button id="calcLockBtn" title="Bloquear / Desbloquear posição e tamanho da calculadora">🔓 Travar posição e tamanho</button>
+  </div>
+  <div id="calcScreen">
+    <div id="calcExpr"></div>
+    <div id="calcVal">0</div>
+  </div>
+  <div id="calcBody">
+    <div id="calcTopRow">
+      <button class="cbtn c-util c-danger" data-ckey="C" title="Apagar tudo (Esc)">C</button>
+      <button class="cbtn c-util" data-ckey="BACK" title="Apagar 1 número (Backspace)">⌫</button>
+      <button class="cbtn c-util" data-ckey="(" title="Abrir parênteses">(</button>
+      <button class="cbtn c-util" data-ckey=")" title="Fechar parênteses">)</button>
+      <button class="cbtn c-util" data-ckey="%" title="Porcentagem">%</button>
+    </div>
+    <div id="calcMainArea">
+      <div id="calcNumGrid">
+        <button class="cbtn" data-ckey="7">7</button>
+        <button class="cbtn" data-ckey="8">8</button>
+        <button class="cbtn" data-ckey="9">9</button>
+        <button class="cbtn" data-ckey="4">4</button>
+        <button class="cbtn" data-ckey="5">5</button>
+        <button class="cbtn" data-ckey="6">6</button>
+        <button class="cbtn" data-ckey="1">1</button>
+        <button class="cbtn" data-ckey="2">2</button>
+        <button class="cbtn" data-ckey="3">3</button>
+        <button class="cbtn" data-ckey="0">0</button>
+        <button class="cbtn" data-ckey=",">,</button>
+        <button class="cbtn c-eq" data-ckey="=" title="Mostrar resultado (Enter)">=</button>
+      </div>
+      <div id="calcOpCol">
+        <button class="cbtn c-op" data-ckey="/" title="Divisão">÷</button>
+        <button class="cbtn c-op" data-ckey="*" title="Multiplicação">×</button>
+        <button class="cbtn c-op" data-ckey="-" title="Subtração">−</button>
+        <button class="cbtn c-op" data-ckey="+" title="Soma">+</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABA DE CONFIGURAÇÕES DE CÁLCULOS DA TABELA -->
+<div id="tableCalcPanel">
+  <div id="tcalcHdr" style="display:flex;align-items:center;justify-content:space-between;cursor:move">
+    <span class="pop-title" style="margin:0;color:#93c5fd">🧮 Cálculos da Tabela</span>
+    <button id="tcalcCloseBtn" style="padding:2px 8px;font-size:11.5px" title="Fechar">✕</button>
+  </div>
+
+  <div class="tcalc-box">
+    <div class="pop-title" style="margin:0">1. Operação</div>
+    <div class="seg-btns" style="width:100%">
+      <button data-tcop="sum" class="on" style="flex:1">➕ Somar</button>
+      <button data-tcop="sub" style="flex:1">➖ Subtrair</button>
+      <button data-tcop="mul" style="flex:1">✖ Multipl.</button>
+      <button data-tcop="div" style="flex:1">➗ Dividir</button>
+    </div>
+
+    <div class="pop-title" style="margin:2px 0 0">2. Origem dos Valores</div>
+    <div class="seg-btns" style="width:100%">
+      <button data-tcsrc="col" class="on" style="flex:1">Coluna</button>
+      <button data-tcsrc="row" style="flex:1">Linha</button>
+      <button data-tcsrc="cells" style="flex:1">Células</button>
+    </div>
+
+    <div id="tcalcSrcColBox" class="tcalc-row">
+      <select id="tcalcColSel" class="tcalc-sel" style="flex:1"></select>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#a1a1aa;cursor:pointer">
+        <input type="checkbox" id="tcalcSkipHdr" checked> Ignorar 1ª linha
+      </label>
+    </div>
+
+    <div id="tcalcSrcRowBox" class="tcalc-row" style="display:none">
+      <select id="tcalcRowSel" class="tcalc-sel" style="flex:1"></select>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#a1a1aa;cursor:pointer">
+        <input type="checkbox" id="tcalcSkipCol0" checked> Ignorar 1ª col
+      </label>
+    </div>
+
+    <div id="tcalcSrcCellsBox" style="display:none;flex-direction:column;gap:5px">
+      <div class="tcalc-row">
+        <input type="text" id="tcalcCellsInp" class="tcalc-inp" style="flex:1" placeholder="Ex: L2C2, L3C2, L4C2">
+        <button id="tcalcPickCellsBtn" style="padding:4px 7px;font-size:11px" title="Clique nas células da tabela para adicioná-las na ordem">🖱 Clicar</button>
+        <button id="tcalcClearCellsBtn" style="padding:4px 6px;font-size:11px" title="Limpar células escolhidas">↺</button>
+      </div>
+      <div style="font-size:10.5px;color:#71717a">Dica: ative "🖱 Clicar" e clique nas células da tabela na ordem desejada.</div>
+    </div>
+
+    <div class="pop-title" style="margin:2px 0 0">3. Apontar Resultado</div>
+    <div class="tcalc-row">
+      <select id="tcalcTargetMode" class="tcalc-sel">
+        <option value="cell">Na célula:</option>
+        <option value="panel">Só mostrar nesta aba</option>
+      </select>
+      <select id="tcalcTargetRow" class="tcalc-sel" style="flex:1"></select>
+      <select id="tcalcTargetCol" class="tcalc-sel" style="flex:1"></select>
+    </div>
+    <div class="tcalc-row" id="tcalcTargetHelpers">
+      <button id="tcalcPickTargetBtn" style="flex:1;padding:4px 7px;font-size:11px" title="Clique na célula da tabela onde o resultado deve aparecer">🎯 Clicar célula destino</button>
+      <button id="tcalcNewTotalRowBtn" style="flex:1;padding:4px 7px;font-size:11px" title="Cria uma nova linha de Total no fim da tabela e aponta para ela">➕ Criar linha Total</button>
+    </div>
+
+    <button id="tcalcAddRuleBtn" class="on" style="width:100%;padding:7px;font-weight:600;margin-top:2px">➕ Adicionar Cálculo na Tabela</button>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <span class="pop-title" style="margin:0">Resultados Apontados</span>
+    <span id="tcalcSummaryBadge" style="font-size:11px;color:#93c5fd;font-weight:600"></span>
+  </div>
+  <div id="tcalcRulesList"></div>
+</div>
+
+<canvas id="cv"></canvas>
+<div id="kanbanLayer"></div>
+<div id="kanbanPopover">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <span class="pop-title" style="margin:0">Quadros Kanban</span>
+    <span id="kbTrayCount" style="font-size:11px;color:#a1a1aa">0 neste quadro</span>
+  </div>
+  <div id="kbTrayBubbles" class="kb-tray-bubbles"></div>
+  <div id="kbTrayHoverLabel" class="kb-tray-hover-label">Passe o mouse ou clique direito numa bolinha K</div>
+  <div class="kb-tray-actions">
+    <button id="kbTrayNewBtn" class="on" style="flex:1;padding:6px 8px;font-weight:600">+ Novo Kanban</button>
+    <button id="kbTrayImportBtn" style="padding:6px 8px" title="Importar Kanban de um arquivo .json">📥 Importar</button>
+  </div>
+</div>
+<div id="kbColorPop"></div>
+<div id="wbSubColorPop"></div>
+<input type="color" id="wbFavSlotColorInput" value="#38bdf8" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;z-index:10099;border:0;padding:0">
+<div id="kbCardModal" class="kb-modal-bg"></div>
+<div id="kbExportModal" class="kb-modal-bg"></div>
+<div id="dashboardOverlay">
+  <div class="dash-header">
+    <div class="dash-hdr-left">
+      <div class="dash-search-wrap">
+        <span class="dash-search-icon">🔍</span>
+        <input type="search" id="dashSearchInput" data-i18n-placeholder="dash.search_ph" placeholder="Buscar quadros...">
+      </div>
+    </div>
+    <div class="dash-hdr-actions">
+      <button type="button" class="dash-gear-btn" id="dashSettingsBtn" data-i18n-title="dash.settings_tip" title="Configurações (Ctrl+,)" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="dash-grid-wrap">
+    <div class="dash-grid" id="dashGrid"></div>
+  </div>
+</div>
+
+<!-- JANELA MODAL DE CONFIGURAÇÕES (⚙) -->
+<div id="settingsModalBackdrop">
+  <div class="cfg-modal" role="dialog" aria-modal="true" aria-labelledby="cfgModalTitle">
+    <aside class="cfg-sidebar">
+      <div class="cfg-brand">
+        <span class="cfg-brand-gear">⚙</span>
+        <span id="cfgModalTitle" data-i18n="cfg.window_title">Configurações</span>
+      </div>
+      <nav class="cfg-nav">
+        <button type="button" class="cfg-nav-btn on" data-cfg-tab="general" data-i18n="cfg.nav.general">📁 Geral & Arquivos</button>
+        <button type="button" class="cfg-nav-btn" data-cfg-tab="board" data-i18n="cfg.nav.board">🎨 Quadro & Texto</button>
+        <button type="button" class="cfg-nav-btn" data-cfg-tab="components" data-i18n="cfg.nav.components">🧩 Temas & Kanban</button>
+        <button type="button" class="cfg-nav-btn" data-cfg-tab="toolbar" data-i18n="cfg.nav.toolbar">🎛 Barra & Pastas</button>
+        <button type="button" class="cfg-nav-btn" data-cfg-tab="shortcuts" data-i18n="cfg.nav.shortcuts">⌨️ Atalhos & Mouse</button>
+        <button type="button" class="cfg-nav-btn" data-cfg-tab="about" data-i18n="cfg.nav.about">ℹ️ Sobre & Versão</button>
+      </nav>
+    </aside>
+
+    <div class="cfg-main">
+      <div class="cfg-top-hdr">
+        <div class="cfg-section-heading" id="cfgActiveHeading">Geral & Arquivos</div>
+        <button type="button" class="connect-close" id="cfgCloseBtn" title="Fechar (Esc)">✕</button>
+      </div>
+
+      <div class="cfg-content">
+        <!-- ABA 1: GERAL & ARQUIVOS -->
+        <section class="cfg-pane on" data-cfg-pane="general">
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="cfg.gen.lang_title">Idioma da Interface</div>
+            <div class="cfg-card-desc" data-i18n="cfg.gen.lang_desc">Altera imediatamente os textos dos menus, Home e janelas.</div>
+            <div class="seg-btns" style="max-width:320px;margin-top:6px">
+              <button type="button" data-cfg-lang="pt" class="on" style="flex:1;padding:7px 10px">🇧🇷 Português (BR)</button>
+              <button type="button" data-cfg-lang="en" style="flex:1;padding:7px 10px">🇺🇸 English</button>
+            </div>
+          </div>
+
+          <div class="cfg-card" id="cfgFolderCard">
+            <div class="cfg-card-title" data-i18n="cfg.gen.folder_title">Pasta de Salvamento das Boards</div>
+            <div class="cfg-card-desc" data-i18n="cfg.gen.folder_desc">Local onde os arquivos das suas boards ficam salvos automaticamente.</div>
+            <div class="dash-folder-pill" id="dashFolderPill" style="max-width:100%;margin-top:6px">
+              <span>📁</span>
+              <span class="dash-folder-path" id="dashFolderPath">Carregando pasta...</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+              <button type="button" class="dash-btn" id="dashChooseFolderBtn" data-i18n="cfg.gen.change_folder">📁 Alterar Pasta</button>
+              <button type="button" class="dash-btn" id="dashOpenFolderBtn" data-i18n="cfg.gen.open_folder">📂 Abrir no Explorer</button>
+              <button type="button" class="dash-btn primary" id="dashImportBtn" data-i18n="cfg.gen.import_json">📥 Importar Board (.wboard / .json)</button>
+              <button type="button" class="dash-btn" id="cfgRecreateWelcomeBtn" data-i18n="cfg.gen.recreate_welcome">✨ Recriar Quadro de Boas-vindas</button>
+            </div>
+          </div>
+
+          <div class="cfg-card" id="cfgBackupCard">
+            <div class="cfg-card-title" data-i18n="cfg.bk.title">Backups automáticos &amp; arquivos .wboard</div>
+            <div class="cfg-card-desc" data-i18n="cfg.bk.desc">O WarriorBoard guarda até 3 versões anteriores de cada quadro (a cada ~5 min de edição) em .backups, ao lado dos quadros.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+              <button type="button" class="dash-btn primary" id="cfgRestoreBackupBtn" data-i18n="cfg.bk.restore_btn">🕘 Restaurar versão anterior…</button>
+              <button type="button" class="dash-btn" id="cfgOpenBackupsBtn" data-i18n="cfg.bk.open_folder">📂 Abrir pasta de backups</button>
+              <button type="button" class="dash-btn" id="cfgAssocBtn" data-i18n="cfg.bk.assoc_on">🔗 Abrir .wboard com duplo clique</button>
+            </div>
+            <div class="cfg-hint" id="cfgStorageModeHint" style="margin-top:8px"></div>
+          </div>
+
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="cfg.gen.profile_title">Perfil de Preferências</div>
+            <div class="cfg-card-desc" data-i18n="cfg.gen.profile_desc">Exporte ou importe todas as suas cores favoritas, temas, padrão de Kanban e atalhos.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+              <button type="button" class="dash-btn" id="cfgExportPrefsBtn" data-i18n="cfg.gen.export_prefs">⬆️ Exportar Preferências</button>
+              <button type="button" class="dash-btn" id="cfgImportPrefsBtn" data-i18n="cfg.gen.import_prefs">⬇️ Importar Preferências</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 2: QUADRO & TEXTO -->
+        <section class="cfg-pane" data-cfg-pane="board">
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="cfg.brd.def_bg_title">Padrão para Novas Boards</div>
+            <div class="cfg-card-desc" data-i18n="cfg.brd.def_bg_desc">Define a cor de fundo e o estilo de grade iniciais ao criar um novo quadro.</div>
+            <div class="cfg-row" style="margin-top:6px">
+              <span data-i18n="cfg.brd.def_bg_style">Estilo padrão do fundo</span>
+              <div class="seg-btns" style="width:270px">
+                <button type="button" data-cfg-defbg="none" style="flex:1" data-i18n="menu.bg_none">⬛ Liso</button>
+                <button type="button" data-cfg-defbg="dots" class="on" style="flex:1" data-i18n="menu.bg_dots">⠿ Pontos</button>
+                <button type="button" data-cfg-defbg="grid" style="flex:1" data-i18n="menu.bg_grid">▦ Grade</button>
+              </div>
+            </div>
+            <div class="cfg-row">
+              <span data-i18n="cfg.brd.def_bg_col">Cor padrão do fundo</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <input type="color" id="cfgDefBgColorInput" value="#000000" class="cfg-color-inp">
+                <span id="cfgDefBgHexLabel" style="font-family:Consolas,monospace;font-size:12px;color:#a1a1aa">#000000</span>
+                <button type="button" class="dash-btn" id="cfgApplyBgToCurrentBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="cfg.brd.apply_cur_board">Aplicar no quadro aberto agora</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="cfg.brd.widths_title">Largura Máxima Automática (Quebra de Linha)</div>
+            <div class="cfg-card-desc" data-i18n="cfg.brd.widths_desc">Largura máxima (em px) antes de quebrar linha sozinho. Redimensionar manualmente um item cria limite próprio nele.</div>
+            <div class="cfg-row" style="margin-top:6px">
+              <span data-i18n="cfg.brd.note_max">Largura máxima do Post-it</span>
+              <div style="display:flex;align-items:center;gap:6px">
+                <input type="number" id="cfgNoteMaxWInput" min="60" max="4000" step="10" value="380" class="cfg-num-inp">
+                <span style="font-size:12px;color:#a1a1aa">px</span>
+              </div>
+            </div>
+            <div class="cfg-row">
+              <span data-i18n="cfg.brd.text_max">Largura máxima da Caixa de Texto</span>
+              <div style="display:flex;align-items:center;gap:6px">
+                <input type="number" id="cfgTextMaxWInput" min="60" max="4000" step="10" value="450" class="cfg-num-inp">
+                <span style="font-size:12px;color:#a1a1aa">px</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cfg-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div>
+                <div class="cfg-card-title" data-i18n="cfg.brd.fav_title">Cores Favoritas (Grade 5×5)</div>
+                <div class="cfg-card-desc" data-i18n="cfg.brd.fav_desc">Clique em qualquer cor abaixo para editá-la.</div>
+              </div>
+              <button type="button" class="dash-btn" id="cfgResetFavsBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="cfg.brd.fav_reset">↺ Restaurar Cores Padrão</button>
+            </div>
+            <div class="cfg-fav-grid" id="cfgFavColorsGrid"></div>
+            <div class="cfg-hint" data-i18n="cfg.brd.fav_top5_hint">★ Os slots 1 a 5 formam a linha rápida de 5 cores favoritas no menu Quadro & Interface.</div>
+          </div>
+        </section>
+
+        <!-- ABA 3: TEMAS & KANBAN PADRÃO -->
+        <section class="cfg-pane" data-cfg-pane="components">
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="cfg.cmp.themes_title">Temas de Cores (Tabela, Checklist e Kanban)</div>
+            <div class="cfg-card-desc" data-i18n="cfg.cmp.themes_desc">Escolha o tema inicial ao criar cada item e crie/edite seus próprios temas rápidos.</div>
+            <div class="cfg-row" style="margin-top:6px">
+              <span data-i18n="cfg.cmp.def_table_theme">Tema padrão da Tabela</span>
+              <select id="cfgDefTableThemeSel" class="tcalc-sel" style="min-width:210px"></select>
+            </div>
+            <div class="cfg-row">
+              <span data-i18n="cfg.cmp.def_check_theme">Tema padrão da Checklist</span>
+              <select id="cfgDefChecklistThemeSel" class="tcalc-sel" style="min-width:210px"></select>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #262635">
+              <span style="font-size:12.5px;font-weight:600;color:#e4e4e7" data-i18n="cfg.cmp.custom_themes">Meus Temas Personalizados</span>
+              <button type="button" class="dash-btn primary" id="cfgAddQuickThemeBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="cfg.cmp.add_theme">+ Novo Tema de Cores</button>
+            </div>
+            <div id="cfgQuickThemesList" class="cfg-qthemes-list"></div>
+          </div>
+
+          <div class="cfg-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div>
+                <div class="cfg-card-title" data-i18n="cfg.cmp.kb_title">Kanban Padrão Personalizado</div>
+                <div class="cfg-card-desc" data-i18n="cfg.cmp.kb_desc">Configure exatamente como um novo Kanban nasce ao clicar na ferramenta.</div>
+              </div>
+              <button type="button" class="dash-btn" id="cfgResetKanbanDefBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="cfg.cmp.kb_reset">↺ Restaurar Kanban Original</button>
+            </div>
+
+            <div class="cfg-row" style="margin-top:6px">
+              <span data-i18n="cfg.cmp.kb_preset_lbl">Carregar base de cores:</span>
+              <div id="cfgKbPresetsRow" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+            </div>
+
+            <div class="cfg-kb-colors-bar">
+              <label class="cfg-col-chip"><span data-i18n="cfg.cmp.kb_bg">Fundo do Kanban</span><input type="color" id="cfgKbBgCol" value="#27272a"></label>
+              <label class="cfg-col-chip"><span data-i18n="cfg.cmp.kb_bar">Barra do Topo</span><input type="color" id="cfgKbBarCol" value="#1f1f23"></label>
+              <label class="cfg-col-chip"><span data-i18n="cfg.cmp.kb_brd">Borda</span><input type="color" id="cfgKbBrdCol" value="#71717a"></label>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+              <span id="cfgKbColsCountLbl" style="font-size:12.5px;font-weight:600;color:#e4e4e7">Colunas Iniciais (4)</span>
+              <button type="button" class="dash-btn primary" id="cfgKbAddColBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="cfg.cmp.kb_add_col">+ Adicionar Coluna</button>
+            </div>
+            <div id="cfgKbColsList" class="cfg-kb-cols-list"></div>
+          </div>
+        </section>
+
+        <!-- ABA 4: BARRA DE FERRAMENTAS & PASTAS -->
+        <section class="cfg-pane" data-cfg-pane="toolbar">
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="cfg.tb.title">Ordem, Pastas e Posição das Ferramentas</div>
+            <div class="cfg-card-desc" data-i18n="cfg.tb.desc">Organize a ordem dos botões, agrupe ferramentas em pastas expansíveis, adicione divisores ou oculte itens.</div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+              <button type="button" class="dash-btn primary" id="cfgOpenLiveBarEditorBtn" data-i18n="cfg.tb.open_live_main">🎛 Abrir Editor Flutuante (Barra Principal)</button>
+              <button type="button" class="dash-btn" id="cfgOpenLiveTopEditorBtn" data-i18n="cfg.tb.open_live_top">🎛 Abrir Editor Flutuante (Barra Superior)</button>
+            </div>
+
+            <label class="cfg-toggle-row" style="margin-top:6px">
+              <div>
+                <div class="cfg-toggle-lbl" data-i18n="cfg.tb.show_keys_lbl">Mostrar letra de atalho nos botões da barra</div>
+                <div class="cfg-card-desc" data-i18n="cfg.tb.show_keys_desc">Exibe a tecla rápida (V, H, T, N...) discreta no canto de cada ferramenta.</div>
+              </div>
+              <input type="checkbox" id="cfgToolbarShowKeysToggle" class="cfg-switch" checked>
+            </label>
+
+            <div class="cfg-row" style="margin-top:10px">
+              <span data-i18n="cfg.tb.dock_pos">Posição da Barra Principal</span>
+              <div style="display:flex;gap:6px;align-items:center">
+                <div class="seg-btns">
+                  <button type="button" data-cfg-tb-dock="left">⬅ Esq</button>
+                  <button type="button" data-cfg-tb-dock="top">⬆ Topo</button>
+                  <button type="button" data-cfg-tb-dock="bottom">⬇ Base</button>
+                  <button type="button" data-cfg-tb-dock="right">➡ Dir</button>
+                </div>
+                <div class="seg-btns">
+                  <button type="button" data-cfg-tb-orient="v">↕</button>
+                  <button type="button" data-cfg-tb-orient="h">↔</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <button type="button" class="dash-btn" id="cfgTbAddFolderBtn" style="padding:5px 10px;font-size:12px">📁 + Nova Pasta / Aba</button>
+              <button type="button" class="dash-btn" id="cfgTbAddSepBtn" style="padding:5px 10px;font-size:12px">➖ + Divisor</button>
+              <button type="button" class="dash-btn danger" id="cfgTbResetBtn" style="padding:5px 10px;font-size:12px;margin-left:auto">↺ Padrão</button>
+            </div>
+            <div id="cfgToolbarItemsMount" class="cfg-tb-list"></div>
+          </div>
+        </section>
+
+        <!-- ABA 5: ATALHOS & MOUSE -->
+        <section class="cfg-pane" data-cfg-pane="shortcuts">
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="cfg.sc.behav_title">Navegação, Mouse e Comportamento</div>
+
+            <label class="cfg-toggle-row">
+              <div>
+                <div class="cfg-toggle-lbl" data-i18n="cfg.sc.trackpad_lbl">Modo Trackpad / Notebook</div>
+                <div class="cfg-card-desc" data-i18n="cfg.sc.trackpad_desc">Arrastar 2 dedos move a tela (Pan) e pinça / Ctrl+Scroll aplica Zoom.</div>
+              </div>
+              <input type="checkbox" id="cfgTrackpadToggle" class="cfg-switch">
+            </label>
+
+            <div class="cfg-card" style="margin-bottom:10px">
+  <div class="cfg-toggle-lbl" data-i18n="cfg.sc.autoreturn_lbl">Voltar para Selecionar (V) após criar item</div>
+  <div class="cfg-card-desc" data-i18n="cfg.sc.autoreturn_desc">Escolha por ferramenta.</div>
+  <div id="cfgAutoReturnGrid" class="cfg-keys-grid" style="margin-top:8px"></div>
+</div>
+            <div class="cfg-row">
+              <span data-i18n="cfg.sc.zoom_speed_lbl">Velocidade do Zoom (Scroll / Pinça)</span>
+              <div style="display:flex;align-items:center;gap:8px;min-width:210px">
+                <input type="range" id="cfgZoomSpeedRange" min="0.4" max="2.5" step="0.1" value="1" style="flex:1">
+                <span id="cfgZoomSpeedVal" style="font-size:12px;color:#93c5fd;min-width:40px;text-align:right">1.0×</span>
+              </div>
+            </div>
+
+            <div class="cfg-row">
+              <div>
+                <div style="font-size:12.5px;color:#e4e4e7" data-i18n="cfg.sc.bounce_lbl">Filtro Anti-Bounce do Mouse (ms)</div>
+                <div class="cfg-card-desc" data-i18n="cfg.sc.bounce_desc">Evita linhas soltas se o botão do mouse falhar durante o clique (0 = desligado, padrão = 55ms).</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+                <input type="number" id="cfgMouseBounceInput" min="0" max="200" step="5" value="55" class="cfg-num-inp">
+                <span style="font-size:12px;color:#a1a1aa">ms</span>
+              </div>
+            </div>
+
+            <div class="cfg-row">
+              <span data-i18n="cfg.sc.undo_lbl">Limite do Histórico Desfazer (Ctrl+Z)</span>
+              <select id="cfgUndoLimitSel" class="tcalc-sel" style="min-width:120px">
+                <option value="40">40 passos</option>
+                <option value="80" selected>80 passos</option>
+                <option value="150">150 passos</option>
+                <option value="250">250 passos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cfg-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div>
+                <div class="cfg-card-title" data-i18n="cfg.sc.keys_title">Teclas de Atalho das Ferramentas</div>
+                <div class="cfg-card-desc" data-i18n="cfg.sc.keys_desc">Clique no botão de atalho e pressione qualquer letra/número para trocar (Esc cancela).</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="dash-btn" id="cfgOpenF1Btn" style="padding:5px 10px;font-size:11.5px" data-i18n="cfg.sc.open_f1">⌨️ Abrir Painel Rápido (F1 / ?)</button>
+                <button type="button" class="dash-btn" id="cfgResetKeysBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="cfg.sc.reset_keys">↺ Restaurar Atalhos Padrão</button>
+              </div>
+            </div>
+            <label class="cfg-toggle-row" style="padding-top:4px">
+              <div>
+                <div class="cfg-toggle-lbl" data-i18n="cfg.tb.show_keys_lbl">Mostrar letra de atalho nos botões da barra</div>
+                <div class="cfg-card-desc" data-i18n="cfg.tb.show_keys_desc">Exibe a tecla rápida (V, H, T, N...) discreta no canto de cada ferramenta.</div>
+              </div>
+              <input type="checkbox" id="cfgScShowKeysToggle" class="cfg-switch" checked>
+            </label>
+            <div id="cfgShortcutsGrid" class="cfg-keys-grid"></div>
+          </div>
+        </section>
+
+        <!-- ABA 6: SOBRE & VERSÃO -->
+        <section class="cfg-pane" data-cfg-pane="about">
+          <div class="cfg-card cfg-about-hero">
+            <div class="cfg-about-logo">W</div>
+            <div>
+              <div style="font-size:18px;font-weight:700;color:#fff">WarriorBoard</div>
+              <div class="cfg-card-desc" data-i18n="cfg.abt.subtitle">Quadro Branco Infinito de Alta Performance para Criação, Estudos e Projetos</div>
+            </div>
+          </div>
+
+          <div class="cfg-card">
+            <div class="cfg-row"><span data-i18n="cfg.abt.version">Versão</span><b id="cfgAboutVersion" style="color:#93c5fd">v1.5.0</b></div>
+            <div class="cfg-row"><span data-i18n="cfg.abt.engine">Motor Gráfico</span><span style="font-size:12px;color:#d4d4d8;text-align:right" data-i18n="cfg.abt.engine_val">HTML5 Canvas 2D + Viewport Culling + Image Mipmaps (WebView2)</span></div>
+            <div class="cfg-row"><span data-i18n="cfg.abt.storage">Pasta Atual de Dados</span><span id="cfgAboutSaveDir" style="font-family:Consolas,monospace;font-size:11.5px;color:#a1a1aa;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span></div>
+          </div>
+
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="cfg.abt.logs_title">Diagnóstico & Logs Locais</div>
+            <div class="cfg-card-desc" data-i18n="cfg.abt.logs_desc">Erros inesperados são gravados localmente com rotação automática em app.log.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button type="button" class="dash-btn" id="cfgOpenLogBtn" data-i18n="cfg.abt.open_log">📄 Abrir app.log</button>
+              <button type="button" class="dash-btn" id="cfgOpenLogDirBtn" data-i18n="cfg.abt.open_log_dir">📂 Abrir Pasta do Log</button>
+            </div>
+            <div class="cfg-hint" style="margin-top:10px" data-i18n="cfg.abt.license">Uso comercial — Fontes nativas do sistema Windows e componentes sob licenças permissivas (MIT / BSD).</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAINEL RÁPIDO DE ATALHOS (? ou F1) -->
+<div id="shortcutsModalBackdrop">
+  <div class="f1-modal" role="dialog" aria-modal="true" aria-labelledby="f1ModalTitle">
+    <div class="connect-hdr">
+      <div class="connect-title" id="f1ModalTitle" data-i18n="f1.title">⌨️ Atalhos Rápidos & Gestos</div>
+      <button type="button" class="connect-close" id="f1CloseBtn" title="Fechar (Esc)">✕</button>
+    </div>
+    <div id="f1ModalBody" class="f1-body"></div>
+  </div>
+</div>
+
+<!-- JANELA MODAL DE EXPORTAÇÃO LIMPA (PNG / PDF / JSON — Ctrl+E) -->
+<div id="exportModalBackdrop">
+  <div class="exp-modal" role="dialog" aria-modal="true" aria-labelledby="expModalTitle">
+    <div class="connect-hdr">
+      <div class="connect-title" id="expModalTitle" data-i18n="exp.title">📤 Exportar Quadro / Seleção</div>
+      <button type="button" class="connect-close" id="expCloseBtn" title="Fechar (Esc)">✕</button>
+    </div>
+
+    <div class="exp-sec">
+      <div class="exp-lbl" data-i18n="exp.scope_lbl">Área de Exportação</div>
+      <div class="seg-btns" style="width:100%">
+        <button type="button" data-exp-scope="board" class="on" style="flex:1" data-i18n="exp.scope_board">🗺 Quadro Inteiro</button>
+        <button type="button" data-exp-scope="selection" id="expScopeSelBtn" style="flex:1">🎯 Seleção (0)</button>
+        <button type="button" data-exp-scope="frame" id="expScopeFrameBtn" style="flex:1" data-i18n="exp.scope_frame">⊞ Frame / Painel</button>
+      </div>
+      <div id="expFrameRow" style="display:none;flex-direction:column;gap:6px;margin-top:4px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:#d4d4d8" data-i18n="exp.frame_pick_lbl">Escolher Frame:</span>
+          <select id="expFrameSelect" class="tcalc-sel" style="flex:1;padding:5px 8px"></select>
+        </div>
+        <label class="exp-chk-row">
+          <input type="checkbox" id="expIncludeFrameBoxChk" checked>
+          <span data-i18n="exp.frame_inc_box">Mostrar borda tracejada e título do Frame</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="exp-sec">
+      <div class="exp-lbl" data-i18n="exp.fmt_lbl">Formato do Arquivo</div>
+      <div class="seg-btns" style="width:100%">
+        <button type="button" data-exp-fmt="png" class="on" style="flex:1" data-i18n="exp.fmt_png">🖼 PNG (Imagem)</button>
+        <button type="button" data-exp-fmt="pdf" style="flex:1" data-i18n="exp.fmt_pdf">📄 PDF (Alta Definição)</button>
+        <button type="button" data-exp-fmt="json" style="flex:1" data-i18n="exp.fmt_json">📦 JSON (Backup)</button>
+      </div>
+    </div>
+
+    <div id="expVisualOptionsWrap" style="display:flex;flex-direction:column;gap:12px">
+      <div class="exp-sec">
+        <div class="exp-lbl" data-i18n="exp.scale_lbl">Resolução / Escala (DPI)</div>
+        <div class="seg-btns" style="width:100%">
+          <button type="button" data-exp-scale="1" style="flex:1" data-i18n="exp.scale_1x">1× Padrão</button>
+          <button type="button" data-exp-scale="2" class="on" style="flex:1" data-i18n="exp.scale_2x">2× Alta (HD)</button>
+          <button type="button" data-exp-scale="4" style="flex:1" data-i18n="exp.scale_4x">4× Ultra (Impressão)</button>
+        </div>
+      </div>
+
+      <div class="exp-sec">
+        <div class="exp-lbl" data-i18n="exp.bg_lbl">Fundo da Exportação</div>
+        <div class="seg-btns" style="width:100%">
+          <button type="button" data-exp-bg="solid" class="on" style="flex:1" data-i18n="exp.bg_solid">⬛ Cor do Quadro</button>
+          <button type="button" data-exp-bg="transparent" style="flex:1" data-i18n="exp.bg_trans">🏁 Transparente</button>
+        </div>
+        <label class="exp-chk-row" id="expIncludeGridWrap">
+          <input type="checkbox" id="expIncludeGridChk">
+          <span data-i18n="exp.inc_grid">Incluir pontos / grade do fundo</span>
+        </label>
+      </div>
+
+      <div class="exp-sec">
+        <div class="exp-lbl" data-i18n="exp.pad_lbl">Margem Externa</div>
+        <div class="seg-btns" style="width:100%">
+          <button type="button" data-exp-pad="0" style="flex:1" data-i18n="exp.pad_none">0px (Justa)</button>
+          <button type="button" data-exp-pad="32" class="on" style="flex:1" data-i18n="exp.pad_std">32px (Padrão)</button>
+          <button type="button" data-exp-pad="64" style="flex:1" data-i18n="exp.pad_wide">64px (Ampla)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="exp-info-bar" id="expInfoBar">
+      <span id="expInfoText">—</span>
+      <span id="expClampedNote" class="exp-note-badge" style="display:none"></span>
+    </div>
+
+    <div class="dash-modal-btns" style="margin-top:2px">
+      <button type="button" class="dash-btn" id="expCancelBtn" data-i18n="exp.cancel_btn">Cancelar</button>
+      <button type="button" class="dash-btn primary" id="expConfirmBtn" data-i18n="exp.confirm_btn">📤 Exportar Agora</button>
+    </div>
+  </div>
+</div>
+
+<div id="dashModalBackdrop">
+  <div class="dash-modal" id="dashModalBox" role="dialog" aria-modal="true">
+    <div class="dash-modal-title" id="dashModalTitle">New Board</div>
+    <div class="dash-modal-desc" id="dashModalDesc"></div>
+    <input type="text" id="dashModalInput" placeholder="Board name...">
+    <div id="dashTemplateSection" class="dash-tpl-section" style="display:none">
+      <div class="dash-tpl-lbl" data-i18n="tpl.pick_lbl">Escolher Modelo (Template)</div>
+      <div id="dashBuiltinTplGrid" class="dash-tpl-grid"></div>
+      <div id="dashCustomTplWrap" style="display:none;flex-direction:column;gap:6px;margin-top:4px">
+        <div class="dash-tpl-lbl" data-i18n="tpl.custom_lbl">Meus Templates Salvos</div>
+        <div id="dashCustomTplGrid" class="dash-tpl-grid"></div>
+      </div>
+    </div>
+    <div class="dash-modal-btns">
+      <button class="dash-btn" id="dashModalCancelBtn">Cancel</button>
+      <button class="dash-btn primary" id="dashModalConfirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="connectBoardBackdrop">
+  <div class="connect-modal" role="dialog" aria-modal="true" aria-labelledby="connectBoardTitle">
+    <div class="connect-hdr">
+      <div class="connect-title" id="connectBoardTitle" data-i18n="conn.title">Conectar Quadro</div>
+      <button type="button" class="connect-close" id="connectCloseBtn" title="Close">✕</button>
+    </div>
+    <div class="connect-search-wrap">
+      <span class="dash-search-icon">🔍</span>
+      <input type="search" id="connectSearchInput" data-i18n-placeholder="conn.search_ph" placeholder="Buscar quadros...">
+    </div>
+    <div class="connect-list" id="connectBoardList"></div>
+    <div class="connect-footer">
+      <button type="button" class="dash-btn primary" id="connectNewBoardBtn" data-i18n="conn.new_btn">+ Novo Quadro</button>
+      <button type="button" class="dash-btn" id="connectCancelBtn" data-i18n="conn.cancel_btn">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="wbDialogBackdrop">
+  <div class="wb-dialog" role="dialog" aria-modal="true" aria-labelledby="wbDialogMsg">
+    <div class="wb-dialog-msg" id="wbDialogMsg"></div>
+    <input type="text" class="wb-dialog-input" id="wbDialogInput" style="display:none">
+    <div class="wb-dialog-btns">
+      <button type="button" class="wb-dialog-btn" id="wbDialogCancelBtn">Cancelar</button>
+      <button type="button" class="wb-dialog-btn primary" id="wbDialogOkBtn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="kbToast"></div>
+<input type="file" id="kbImportFileInput" accept=".json" hidden>
+<input type="file" id="jsonFileInput" accept=".json" hidden>
+<input type="file" id="prefsImportFileInput" accept=".json" hidden>
+<input type="file" id="imgFileInput" accept="image/*" multiple hidden>
+
+<script>
+window.__bootErrors = [];
+(function(){
+  function forwardErr(msg, src, line, col, stack) {
+    window.__bootErrors.push(msg + ' @ ' + (line || 0) + ':' + (col || 0));
+    var send = function() {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.log_client_error) {
+        try { window.pywebview.api.log_client_error(msg, src || 'warriorboard.html', line || 0, col || 0, stack || ''); } catch (_) {}
+      }
+    };
+    if (window.pywebview && window.pywebview.api) send();
+    else window.addEventListener('pywebviewready', send, { once: true });
+  }
+  window.addEventListener('error', function(e) {
+    forwardErr(String(e.message || 'Script error'), e.filename, e.lineno, e.colno, e.error && e.error.stack ? String(e.error.stack) : '');
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    var r = e.reason;
+    forwardErr('UnhandledRejection: ' + (r && r.message ? r.message : String(r)), 'promise', 0, 0, r && r.stack ? String(r.stack) : '');
+  });
+})();
+</script>
+<script>
+{{SCRIPTS}}
+</script>
+</body>
+</html>

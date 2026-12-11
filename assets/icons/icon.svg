@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="164 100 696 848">
+  <defs>
+    <!-- Outer Rim Metallic Gradient (Image 3 Purple/Silver) -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="24%" stop-color="#ddd6fe"/>
+      <stop offset="50%" stop-color="#6d28d9"/>
+      <stop offset="76%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <!-- Inner Accent Bevel (Image 3 Cyan -> Violet) -->
+    <linearGradient id="innerBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <!-- Shield Core Gradient (Image 3 Deep Indigo/Purple) -->
+    <radialGradient id="coreGrad" cx="36%" cy="28%" r="76%">
+      <stop offset="0%" stop-color="#3b0764"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#090514"/>
+    </radialGradient>
+    <!-- Cursor Lit & Shaded Facets (Exact Cursor Colors from Image 2!) -->
+    <linearGradient id="curLit" x1="0%" y1="0%" x2="100%" y2="85%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="curShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="55%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <!-- Wood Cone Gradients -->
+    <linearGradient id="woodLit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#fdba74"/>
+    </linearGradient>
+    <linearGradient id="woodShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+    <!-- Ferrule Metallic -->
+    <linearGradient id="ferruleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <!-- Eraser Gradient (Image 3) -->
+    <linearGradient id="eraserGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f9a8d4"/>
+      <stop offset="60%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#9d174d"/>
+    </linearGradient>
+    <!-- Rivet Gradient -->
+    <radialGradient id="rivetGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#2e1065"/>
+    </radialGradient>
+    <!-- Tactical Pattern -->
+    <pattern id="techGrid" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="24" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.10"/>
+      <line x1="0" y1="0" x2="24" y2="0" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.06"/>
+    </pattern>
+    <clipPath id="crestInnerClip">
+      <path d="M 512 198 L 620 244 L 758 268 L 758 502 C 758 666 654 786 512 848 C 370 786 266 666 266 502 L 266 268 L 404 244 Z"/>
+    </clipPath>
+    <filter id="crestShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.42"/>
+    </filter>
+    <filter id="toolShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#000000" flood-opacity="0.68"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Armored Heraldic Crest -->
+  <g filter="url(#crestShadow)">
+    <path d="M 512 132 L 640 190 L 816 220 L 816 508 C 816 708 686 844 512 914 C 338 844 208 708 208 508 L 208 220 L 384 190 Z"
+          fill="#0c0617"/>
+    <path d="M 512 142 L 636 198 L 806 227 L 806 506 C 806 700 680 834 512 902 C 344 834 218 700 218 506 L 218 227 L 388 198 Z"
+          fill="url(#rimGrad)" stroke="#4c1d95" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 512 178 L 626 228 L 774 254 L 774 504 C 774 678 662 798 512 864 C 362 798 250 678 250 504 L 250 254 L 398 228 Z"
+          fill="url(#innerBevel)" stroke="#0c0617" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Colored Recessed Core -->
+  <path d="M 512 198 L 620 244 L 758 268 L 758 502 C 758 666 654 786 512 848 C 370 786 266 666 266 502 L 266 268 L 404 244 Z"
+        fill="url(#coreGrad)"/>
+
+  <g clip-path="url(#crestInnerClip)">
+    <rect x="240" y="180" width="540" height="690" fill="url(#techGrid)"/>
+    <rect x="512" y="180" width="280" height="690" fill="#000000" fill-opacity="0.26"/>
+    <!-- Inner shield contour line only (chevron line behind tools REMOVED) -->
+    <path d="M 512 228 L 608 268 L 730 290 L 730 498 C 730 644 638 752 512 810 C 386 752 294 644 294 498 L 294 290 L 416 268 Z"
+          fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-opacity="0.65"/>
+  </g>
+
+  <!-- Rivets -->
+  <g>
+    <circle cx="512" cy="162" r="9" fill="url(#rivetGrad)" stroke="#0c0617" stroke-width="2.5"/>
+    <circle cx="240" cy="248" r="8.5" fill="url(#rivetGrad)" stroke="#0c0617" stroke-width="2.5"/>
+    <circle cx="784" cy="248" r="8.5" fill="url(#rivetGrad)" stroke="#0c0617" stroke-width="2.5"/>
+    <circle cx="238" cy="515" r="8.5" fill="url(#rivetGrad)" stroke="#0c0617" stroke-width="2.5"/>
+    <circle cx="786" cy="515" r="8.5" fill="url(#rivetGrad)" stroke="#0c0617" stroke-width="2.5"/>
+    <circle cx="512" cy="882" r="9" fill="url(#rivetGrad)" stroke="#0c0617" stroke-width="2.5"/>
+  </g>
+
+  <!-- COLORED DRAFTING PENCIL (+45 deg) -->
+  <g transform="rotate(45 512 524)" filter="url(#toolShadow)">
+    <rect x="480" y="388" width="21" height="270" fill="#fde68a"/>
+    <rect x="501" y="388" width="22" height="270" fill="#f59e0b"/>
+    <rect x="523" y="388" width="21" height="270" fill="#b45309"/>
+    <g stroke="#0f172a" stroke-width="3" opacity="0.45">
+      <line x1="480" y1="412" x2="544" y2="412"/>
+      <line x1="480" y1="422" x2="544" y2="422"/>
+      <line x1="480" y1="628" x2="544" y2="628"/>
+      <line x1="480" y1="638" x2="544" y2="638"/>
+    </g>
+    <polygon points="512,284 544,388 480,388" fill="url(#woodShade)"/>
+    <polygon points="512,284 512,388 480,388" fill="url(#woodLit)"/>
+    <polygon points="512,284 524,323 500,323" fill="#1e293b"/>
+    <polygon points="512,284 512,323 500,323" fill="#475569"/>
+    <rect x="478" y="658" width="68" height="34" rx="4" fill="url(#ferruleGrad)" stroke="#0f172a" stroke-width="3"/>
+    <line x1="480" y1="670" x2="544" y2="670" stroke="#334155" stroke-width="3"/>
+    <line x1="480" y1="680" x2="544" y2="680" stroke="#334155" stroke-width="3"/>
+    <path d="M 482 692 L 542 692 L 542 718 C 542 734 529 746 512 746 C 495 746 482 734 482 718 Z"
+          fill="url(#eraserGrad)" stroke="#0f172a" stroke-width="3"/>
+    <path d="M 512 284 L 544 388 L 544 658 L 480 658 L 480 388 Z" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- POINTER CURSOR (-45 deg, with Image 2 Platinum/Silver + Blue groove colors) -->
+  <g transform="rotate(-45 512 524)" filter="url(#toolShadow)">
+    <path d="M 512 278 L 616 494 L 538 460 L 538 724 C 538 740 526 750 512 750 C 498 750 486 740 486 724 L 486 460 L 408 494 Z"
+          fill="#0f172a" stroke="#090d16" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M 512 278 L 512 750 C 498 750 486 740 486 724 L 486 460 L 408 494 Z"
+          fill="url(#curLit)"/>
+    <path d="M 512 278 L 616 494 L 538 460 L 538 724 C 538 740 526 750 512 750 Z"
+          fill="url(#curShade)"/>
+    <line x1="512" y1="282" x2="512" y2="746" stroke="#ffffff" stroke-width="3.5" stroke-opacity="0.95"/>
+    <rect x="505" y="475" width="14" height="235" rx="7" fill="#2563eb" fill-opacity="0.65" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.7"/>
+  </g>
+</svg>

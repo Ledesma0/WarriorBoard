@@ -1,0 +1,13 @@
+* text=auto
+
+# Preservar quebras de linha especificas do projeto
+src/app.py text eol=lf
+src/modules/i18n.js text eol=crlf
+src/modules/shortcuts.js text eol=crlf
+installer/WarriorBoard.iss text eol=crlf
+
+# Binarios
+*.png binary
+*.ico binary
+*.exe binary
+*.wboard binary
