@@ -24,9 +24,6 @@ JS_ORDER = [
 ]
 
 
-def lambda_safe(x):
-    return x
-
 
 def _minify(css, js):
     """Minifica CSS/JS com rcssmin/rjsmin (BSD/Apache). Fallback: sem minificar."""
@@ -71,8 +68,8 @@ def bundle_html() -> Path:
     raw_size = len(styles) + len(all_js)
     styles, all_js = _minify(styles, all_js)
     final_html = (
-        layout.replace("{{STYLES}}", lambda_safe(styles), 1)
-        .replace("{{SCRIPTS}}", lambda_safe(all_js), 1)
+        layout.replace("{{STYLES}}", styles, 1)
+        .replace("{{SCRIPTS}}", all_js, 1)
     )
     print(f"[MIN] CSS+JS: {raw_size//1024} KB -> {(len(styles)+len(all_js))//1024} KB")
     OUT_HTML.write_text(final_html, encoding="utf-8", newline="\n")
