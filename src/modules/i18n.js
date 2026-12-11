@@ -243,7 +243,7 @@ const WB_I18N = {
     'cfg.abt.logs_desc': 'Erros inesperados são gravados localmente com rotação automática em app.log (sem envio externo de dados).',
     'cfg.abt.open_log': '📄 Abrir app.log',
     'cfg.abt.open_log_dir': '📂 Abrir Pasta do Log',
-    'cfg.abt.license': 'Uso comercial — Fontes nativas do sistema Windows e componentes sob licenças permissivas (MIT / BSD).',
+    'cfg.abt.license': 'Código aberto sob licença MIT — Fontes nativas do sistema Windows e componentes permissivos.',
 
     // Quick Shortcuts Modal (? / F1)
     'f1.title': '⌨️ Atalhos Rápidos & Gestos',
@@ -535,7 +535,7 @@ const WB_I18N = {
     'cfg.abt.logs_desc': 'Unexpected errors are written locally with automatic rotation to app.log (no external telemetry).',
     'cfg.abt.open_log': '📄 Open app.log',
     'cfg.abt.open_log_dir': '📂 Open Log Folder',
-    'cfg.abt.license': 'Commercial edition — Native Windows system fonts and permissive open-source components (MIT / BSD).',
+    'cfg.abt.license': 'Open-source under the MIT License — Native Windows system fonts and permissive components.',
 
     // Quick Shortcuts Modal (? / F1)
     'f1.title': '⌨️ Quick Shortcuts & Gestures',
