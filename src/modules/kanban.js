@@ -6,10 +6,8 @@ const KB_BOARD_PRESETS = [
   { name: 'Floresta',        bgColor: '#143326', barColor: '#0d2219', borderColor: '#4ade80', head: '#1a4231', body: '#143627', card: '#0e241b' },
   { name: 'Claro Limpo',     bgColor: '#e2e8f0', barColor: '#cbd5e1', borderColor: '#64748b', head: '#f8fafc', body: '#f1f5f9', card: '#ffffff' }
 ];
-const KB_SWATCHES = ['#18181b','#27272a','#3f3f46','#52525b','#1e293b','#0f3460','#14532d','#78350f','#7f1d1d','#581c87','#38bdf8','#4ade80','#facc15','#fb923c','#f87171','#c084fc','#f472b6','#ffffff'];
 const KB_TAG_COLORS = ['#3b82f6','#22c55e','#eab308','#f97316','#ef4444','#a855f7','#ec4899','#14b8a6'];
 
-let kbDragState = null;
 let kbToastTimer = null;
 let kbEditingColCard = null; // { kbId, colId }
 let kbHighlightId = 0;
@@ -733,22 +731,6 @@ function openKanbanCardModal(kbId, colId, cardId) {
   modal.classList.add('open');
   renderInner();
   modal.onclick = ev => { if (ev.target === modal) { closeCtxPops(); modal.classList.remove('open'); commit(); renderKanbanLayer(); } };
-}
-
-function exportKanbanToBoard(kb, targetBoardId) {
-  syncCurrentBoard();
-  const target = boards.find(b => b.id === targetBoardId);
-  if (!target || !kb) return false;
-  const copy = reassignKanbanIds(kb);
-  if (!Array.isArray(target.objs)) target.objs = [];
-  while (target.objs.some(o => o.type === 'kanban' && Math.abs(o.x - copy.x) < 16 && Math.abs(o.y - copy.y) < 16)) {
-    copy.x += 40; copy.y += 40;
-  }
-  target.objs.push(copy);
-  persist();
-  scheduleFileAutoSave();
-  showKbToast(`Kanban copiado para "${target.name}"!`);
-  return true;
 }
 
 function openKanbanExportModal(kb) {
