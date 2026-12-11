@@ -21,6 +21,7 @@ JS_ORDER = [
     "templates.js",
     "settings.js",
     "shortcuts.js",
+    "linuxtabs.js",
 ]
 
 

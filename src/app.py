@@ -68,12 +68,15 @@ APP_ROOT = get_app_root()
 # Modo Portátil: portable.txt ao lado do exe (ou rodando do código-fonte) => tudo na pasta do app.
 # Modo Instalado: config/logs/cache em %APPDATA%\WarriorBoard e quadros em Documentos\WarriorBoard.
 IS_FROZEN = bool(getattr(sys, "frozen", False))
-IS_PORTABLE = (not IS_FROZEN) or (APP_ROOT / "portable.txt").exists()
+IS_PORTABLE = (sys.platform == "win32" and not IS_FROZEN) or (APP_ROOT / "portable.txt").exists()
 if IS_PORTABLE:
     DATA_ROOT = APP_ROOT
     DEFAULT_SAVE_DIR = APP_ROOT / "quadros"
 else:
-    DATA_ROOT = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming")) / "WarriorBoard"
+    if sys.platform == "win32":
+        DATA_ROOT = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming")) / "WarriorBoard"
+    else:
+        DATA_ROOT = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config")) / "WarriorBoard"
     DEFAULT_SAVE_DIR = Path.home() / "Documents" / "WarriorBoard"
 try:
     DATA_ROOT.mkdir(parents=True, exist_ok=True)
@@ -87,6 +90,14 @@ ICON_PNG_PATH = get_resource_path("icon.png")
 TITLEBAR_BG_PATH = get_resource_path("titlebar_bg.png")
 HTML_PATH = get_resource_path("warriorboard.html")
 THUMBS_DIR = DATA_ROOT / ".cache" / "thumbs"
+
+
+def _open_path(p) -> None:
+    """Abre arquivo/pasta no app padrão do sistema (Explorer no Windows, xdg-open no Linux)."""
+    if sys.platform == "win32":
+        os.startfile(str(p))
+    else:
+        subprocess.Popen(["xdg-open", str(p)], close_fds=True)
 
 
 def _setup_app_logger() -> logging.Logger:
@@ -408,6 +419,9 @@ class DesktopApi:
             "active_file": self._config.get("active_file") or "",
             "open_tabs": [{"filename": fn, "name": Path(fn).stem} for fn in open_tabs],
         }
+
+    def get_tabs_state(self) -> dict:
+        return self._get_titlebar_state()
 
     def _notify_titlebar(self) -> None:
         setter = self._titlebar_setter
@@ -1588,7 +1602,7 @@ class DesktopApi:
         try:
             d = self._get_save_dir() / ".backups"
             d.mkdir(parents=True, exist_ok=True)
-            os.startfile(str(d))
+            _open_path(d)
             return {"ok": True}
         except Exception as e:
             return {"ok": False, "error": str(e)}
@@ -1619,7 +1633,7 @@ class DesktopApi:
     def open_folder_in_explorer(self) -> dict:
         folder = self._get_save_dir()
         try:
-            os.startfile(str(folder))
+            _open_path(folder)
             return {"ok": True}
         except Exception as e:
             return {"ok": False, "error": str(e)}
@@ -1628,14 +1642,14 @@ class DesktopApi:
         try:
             if not LOG_PATH.exists():
                 LOG_PATH.write_text(f"WarriorBoard v{APP_VERSION} — Log iniciado\n", encoding="utf-8")
-            os.startfile(str(LOG_PATH))
+            _open_path(LOG_PATH)
             return {"ok": True}
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
     def open_logs_folder(self) -> dict:
         try:
-            os.startfile(str(LOG_PATH.parent))
+            _open_path(LOG_PATH.parent)
             return {"ok": True}
         except Exception as e:
             return {"ok": False, "error": str(e)}
@@ -2850,6 +2864,11 @@ def main():
 
     def on_startup():
         threading.Thread(target=install_custom_titlebar, args=(window, api), daemon=True).start()
+        if sys.platform != "win32":
+            # Sem titlebar WinForms: as abas são desenhadas em HTML (linuxtabs.js).
+            def _push_tabs(st):
+                window.evaluate_js(f"window.wbSetTabs && window.wbSetTabs({json.dumps(st)})")
+            api._titlebar_setter = _push_tabs
         if smoke_test:
             smoke_failed = {"code": 0}
             def auto_close():
@@ -2901,13 +2920,15 @@ def main():
     cache_dir.mkdir(parents=True, exist_ok=True)
     start_kwargs = {
         "func": on_startup,
-        "gui": "edgechromium",
         "debug": False,
         "private_mode": False,
         "storage_path": str(cache_dir),
     }
-    if ICON_PATH.exists():
-        start_kwargs["icon"] = str(ICON_PATH)
+    if sys.platform == "win32":
+        start_kwargs["gui"] = "edgechromium"
+    icon = ICON_PATH if sys.platform == "win32" else ICON_PNG_PATH
+    if icon.exists():
+        start_kwargs["icon"] = str(icon)
 
     try:
         webview.start(**start_kwargs)
