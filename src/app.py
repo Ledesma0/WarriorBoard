@@ -417,9 +417,6 @@ class DesktopApi:
             except Exception:
                 pass
 
-    def _notify_titlebar_dashboard(self) -> None:
-        self._notify_titlebar()
-
     def _prune_connected_groups(self, valid: set[str]) -> list[list[str]]:
         raw_groups = self._config.get("connected_groups") or []
         cleaned: list[list[str]] = []
@@ -889,21 +886,6 @@ class DesktopApi:
                 self._config["color_prefs"] = prefs
                 self._save_config()
             return {"ok": True}
-
-    def get_tabs(self) -> dict:
-        with self._lock:
-            folder = self._get_save_dir()
-            files = self._list_wb_files(folder)
-            prev_tabs = list(self._config.get("open_tabs") or [])
-            open_tabs = self._prune_open_tabs(folder, files)
-            if open_tabs != prev_tabs:
-                self._save_config()
-                self._notify_titlebar()
-            return {
-                "ok": True,
-                "active_file": self._config.get("active_file") or "",
-                "open_tabs": open_tabs,
-            }
 
     def save_file(self, filename: str, json_str: str, thumb_data_url: str = "") -> dict:
         with self._lock:
@@ -1642,18 +1624,6 @@ class DesktopApi:
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
-    def get_app_info(self) -> dict:
-        return {
-            "ok": True,
-            "version": APP_VERSION,
-            "app_root": str(APP_ROOT),
-            "save_dir": str(self._get_save_dir()),
-            "log_path": str(LOG_PATH),
-            "config_path": str(CONFIG_PATH),
-            "portable": IS_PORTABLE,
-            "data_root": str(DATA_ROOT),
-        }
-
     def open_app_log(self) -> dict:
         try:
             if not LOG_PATH.exists():
@@ -1670,15 +1640,15 @@ class DesktopApi:
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
-    def export_prefs_dialog(self, json_str: str) -> dict:
+    def _export_json_dialog(self, content: str, suggested_name: str, file_type_label: str) -> dict:
         if not self._window:
             return {"ok": False, "error": "Janela indisponível."}
         save_dlg = getattr(getattr(webview, "FileDialog", None), "SAVE", getattr(webview, "SAVE_DIALOG", 10))
         res = self._window.create_file_dialog(
             save_dlg,
             directory=str(self._get_save_dir()),
-            save_filename="warriorboard_preferencias.json",
-            file_types=("WarriorBoard Preferences (*.json)",),
+            save_filename=suggested_name,
+            file_types=(file_type_label,),
         )
         if not res:
             return {"ok": False, "cancelled": True}
@@ -1686,10 +1656,13 @@ class DesktopApi:
         if out_path.suffix.lower() != ".json":
             out_path = out_path.with_suffix(".json")
         try:
-            self._write_json_atomic(out_path, json_str)
+            self._write_json_atomic(out_path, content)
             return {"ok": True, "path": str(out_path)}
         except Exception as e:
             return {"ok": False, "error": str(e)}
+
+    def export_prefs_dialog(self, json_str: str) -> dict:
+        return self._export_json_dialog(json_str, "warriorboard_preferencias.json", "WarriorBoard Preferences (*.json)")
 
     def import_prefs_dialog(self) -> dict:
         if not self._window:
@@ -1761,25 +1734,7 @@ class DesktopApi:
             return {"ok": False, "error": str(e)}
 
     def export_json_copy(self, json_str: str, suggested_name: str = "warriorboard_copia.json") -> dict:
-        if not self._window:
-            return {"ok": False, "error": "Janela indisponível."}
-        save_dlg = getattr(getattr(webview, "FileDialog", None), "SAVE", getattr(webview, "SAVE_DIALOG", 10))
-        res = self._window.create_file_dialog(
-            save_dlg,
-            directory=str(self._get_save_dir()),
-            save_filename=suggested_name,
-            file_types=("WarriorBoard JSON (*.json)",),
-        )
-        if not res:
-            return {"ok": False, "cancelled": True}
-        out_path = Path(res[0] if isinstance(res, (list, tuple)) else str(res))
-        if out_path.suffix.lower() != ".json":
-            out_path = out_path.with_suffix(".json")
-        try:
-            self._write_json_atomic(out_path, json_str)
-            return {"ok": True, "path": str(out_path)}
-        except Exception as e:
-            return {"ok": False, "error": str(e)}
+        return self._export_json_dialog(json_str, suggested_name, "WarriorBoard JSON (*.json)")
 
     def export_kanban_to_file(self, target_filename: str, kanban_json: str) -> dict:
         """Insere uma cópia independente de um Kanban dentro de outro arquivo .json salvo na pasta."""
@@ -1832,25 +1787,7 @@ class DesktopApi:
                 return {"ok": False, "error": str(e)}
 
     def export_kanban_dialog(self, kanban_json: str, suggested_name: str = "kanban.json") -> dict:
-        if not self._window:
-            return {"ok": False, "error": "Janela indisponível."}
-        save_dlg = getattr(getattr(webview, "FileDialog", None), "SAVE", getattr(webview, "SAVE_DIALOG", 10))
-        res = self._window.create_file_dialog(
-            save_dlg,
-            directory=str(self._get_save_dir()),
-            save_filename=suggested_name,
-            file_types=("WarriorBoard Kanban (*.json)",),
-        )
-        if not res:
-            return {"ok": False, "cancelled": True}
-        out_path = Path(res[0] if isinstance(res, (list, tuple)) else str(res))
-        if out_path.suffix.lower() != ".json":
-            out_path = out_path.with_suffix(".json")
-        try:
-            self._write_json_atomic(out_path, kanban_json)
-            return {"ok": True, "path": str(out_path)}
-        except Exception as e:
-            return {"ok": False, "error": str(e)}
+        return self._export_json_dialog(kanban_json, suggested_name, "WarriorBoard Kanban (*.json)")
 
     def import_kanban_dialog(self) -> dict:
         if not self._window:
