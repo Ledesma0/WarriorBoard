@@ -5,6 +5,7 @@
 
   const css = document.createElement('style');
   css.textContent =
+    '*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
     '#wbTabBar{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9600;display:none;gap:4px;' +
     'align-items:center;max-width:60vw;padding:3px;background:rgba(20,20,26,.92);border:1px solid #2e2e38;border-radius:10px;font:12px system-ui,sans-serif}' +
     '#wbTabBar button{all:unset;cursor:pointer;color:#a1a1aa;padding:3px 9px;border-radius:7px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}' +

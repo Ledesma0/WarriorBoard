@@ -22,6 +22,10 @@ import webbrowser
 
 import webview
 
+if sys.platform != "win32":
+    # Evita flicker/estática preta no WebKitGTK em GPUs Intel antigas (Ironlake/etc.)
+    os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+
 APP_ID = "WarriorBoard.Desktop.App.1"
 APP_TITLE = "WarriorBoard"
 
