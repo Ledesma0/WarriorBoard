@@ -1205,10 +1205,8 @@ cv.addEventListener('pointermove', e => {
       const lp = rotPt(p, cx0, cy0, -rot);
       const maxW = Infinity;
       const minW = o.type === 'table' ? o.cols * 56
-        : (o.type === 'checklist' ? 220
-        : ((o.type === 'note' || o.type === 'text') ? 2
-        : ((o.type === 'brace_left' || o.type === 'brace_right') ? 16 : 36)));
-      let minH = o.type === 'table' ? getTableMinRowsH(o).reduce((a, b) => a + b, 0) : 32;
+        : (o.type === 'checklist' ? 220 : 2);
+      let minH = o.type === 'table' ? getTableMinRowsH(o).reduce((a, b) => a + b, 0) : 2;
       let nx, ny, nw, nh;
 
       if (corner === 'e' || corner === 'w') {
