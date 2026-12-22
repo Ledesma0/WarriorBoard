@@ -666,6 +666,7 @@
         <button type="button" class="cfg-nav-btn" data-cfg-tab="components" data-i18n="cfg.nav.components">🧩 Temas & Kanban</button>
         <button type="button" class="cfg-nav-btn" data-cfg-tab="toolbar" data-i18n="cfg.nav.toolbar">🎛 Barra & Pastas</button>
         <button type="button" class="cfg-nav-btn" data-cfg-tab="shortcuts" data-i18n="cfg.nav.shortcuts">⌨️ Atalhos & Mouse</button>
+        <button type="button" class="cfg-nav-btn" data-cfg-tab="pixelart" data-i18n="cfg.nav.pixelart">👾 Pixel Art</button>
         <button type="button" class="cfg-nav-btn" data-cfg-tab="about" data-i18n="cfg.nav.about">ℹ️ Sobre & Versão</button>
       </nav>
     </aside>
@@ -961,7 +962,29 @@
           </div>
         </section>
 
-        <!-- ABA 6: SOBRE & VERSÃO -->
+        <!-- ABA 6: PIXEL ART -->
+        <section class="cfg-pane" data-cfg-pane="pixelart">
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="px.settings_title">Configurações do Pixel Art</div>
+            <div class="cfg-row" style="margin-top:6px">
+              <label for="pxPrefDefaultSize" data-i18n="px.default_grid_lbl">Tamanho de grade padrão</label>
+              <select id="pxPrefDefaultSize" class="tcalc-sel" style="min-width:140px;padding:6px 8px"></select>
+            </div>
+          </div>
+
+          <div class="cfg-card">
+            <div class="cfg-card-title" data-i18n="px.custom_presets_lbl">Presets de grade personalizados</div>
+            <div id="pxPrefPresetsList" class="px-preset-chips"></div>
+            <div class="px-settings-row" style="margin-top:10px;max-width:340px">
+              <input type="number" id="pxPrefAddW" min="4" max="4096" value="24" class="cfg-num-inp" style="flex:1">
+              <span style="color:#a1a1aa">×</span>
+              <input type="number" id="pxPrefAddH" min="4" max="4096" value="24" class="cfg-num-inp" style="flex:1">
+              <button type="button" class="dash-btn primary" id="pxPrefAddBtn" data-i18n="px.add_preset">+ Adicionar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 7: SOBRE & VERSÃO -->
         <section class="cfg-pane" data-cfg-pane="about">
           <div class="cfg-card cfg-about-hero">
             <div class="cfg-about-logo">W</div>
@@ -1143,7 +1166,24 @@
     <div class="px-top-mid">
       <button type="button" class="dash-btn" id="pxUndoBtn" title="Desfazer (Ctrl+Z)">↶</button>
       <button type="button" class="dash-btn" id="pxRedoBtn" title="Refazer (Ctrl+Y)">↷</button>
+      <div class="px-size-ctrl" data-i18n-title="px.brush_size_tip" title="Tamanho do pincel/traço">
+        <span class="px-size-lbl" data-i18n="px.size">Tam</span>
+        <button type="button" class="px-mini-btn" id="pxSizeDecBtn">−</button>
+        <input type="range" id="pxSizeSlider" class="px-tol-slider px-size-slider" min="1" max="16" value="1" aria-label="Tamanho do pincel">
+        <span class="px-size-val" id="pxSizeVal">1px</span>
+        <button type="button" class="px-mini-btn" id="pxSizeIncBtn">+</button>
+      </div>
+      <button type="button" class="dash-btn px-tip-btn" id="pxTipBtn" data-i18n-title="px.tip_toggle" title="Ponta: Quadrada / Redonda">■</button>
+      <button type="button" class="dash-btn" id="pxPixelPerfectBtn" data-i18n-title="px.pixel_perfect_tip" title="Lápis Pixel-Perfect (remove cantos em L)">PP</button>
+      <button type="button" class="dash-btn" id="pxShapeFillBtn" style="display:none" data-i18n="px.filled">Preenchido</button>
+      <button type="button" class="dash-btn" id="pxShadeModeBtn" style="display:none" data-i18n="px.shade_lighten">Clarear</button>
+      <div class="px-size-ctrl" id="pxTolWrap" style="display:none" data-i18n-title="px.tolerance_tip" title="Tolerância de cor (0–100)">
+        <span class="px-size-lbl" data-i18n="px.tolerance">Tol</span>
+        <input type="range" id="pxTolSlider" class="px-tol-slider" min="0" max="100" value="0">
+        <span class="px-size-val" id="pxTolVal">0</span>
+      </div>
       <button type="button" class="dash-btn" id="pxGridToggleBtn" data-i18n="px.grid">Grade</button>
+      <button type="button" class="dash-btn" id="pxTileModeBtn" data-i18n-title="px.tile_mode_tip" title="Modo Tile / Seamless (3×3)">Tile</button>
       <button type="button" class="dash-btn" id="pxSymXBtn" data-i18n="px.sym_x">Espelho X</button>
       <button type="button" class="dash-btn" id="pxSymYBtn" data-i18n="px.sym_y">Espelho Y</button>
       <button type="button" class="dash-btn" id="pxFitBtn" data-i18n="px.fit">Ajustar</button>
@@ -1152,40 +1192,260 @@
     <div class="px-top-right">
       <button type="button" class="dash-btn" id="pxClearBtn" data-i18n="px.clear">Limpar</button>
       <button type="button" class="dash-btn" id="pxSaveBtn" data-i18n="px.save">Salvar</button>
+      <button type="button" class="dash-btn px-tip-btn" id="pxSettingsBtn" data-i18n-title="px.settings" title="Configurações do Pixel Art" aria-label="Configurações do Pixel Art"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
       <select id="pxExportScaleSel" class="tcalc-sel px-scale-sel" title="Escala PNG">
         <option value="1">1×</option>
+        <option value="2">2×</option>
         <option value="4">4×</option>
         <option value="8" selected>8×</option>
         <option value="16">16×</option>
       </select>
+      <button type="button" class="dash-btn px-tip-btn" id="pxExportBgBtn" data-i18n-title="px.export_bg_tip" title="Fundo da exportação: Transparente / Sólido">🏁</button>
       <button type="button" class="dash-btn primary" id="pxExportPngBtn" data-i18n="px.export_png">Exportar PNG</button>
     </div>
   </header>
 
   <div class="px-workspace">
-    <aside class="px-tools">
-      <button type="button" class="px-tool-btn on" data-px-tool="pencil" data-i18n-title="px.tool.pencil" title="Lápis (B)">✏️</button>
-      <button type="button" class="px-tool-btn" data-px-tool="eraser" data-i18n-title="px.tool.eraser" title="Borracha (E)">🧽</button>
-      <button type="button" class="px-tool-btn" data-px-tool="bucket" data-i18n-title="px.tool.bucket" title="Balde (G)">🪣</button>
-      <button type="button" class="px-tool-btn" data-px-tool="eyedropper" data-i18n-title="px.tool.eyedropper" title="Conta-gotas (I)">🧪</button>
-    </aside>
+    <aside class="px-tools" id="pxToolsBar"></aside>
+    <div id="pxToolFlyout" class="px-tool-flyout" aria-hidden="true"></div>
 
     <main class="px-stage" id="pxStage">
       <canvas id="pxCanvas"></canvas>
     </main>
 
-    <aside class="px-sidebar">
-      <div class="px-sec-lbl" data-i18n="px.palette">Paleta</div>
-      <div class="px-active-color-row">
-        <span class="px-active-swatch" id="pxActiveSwatch"></span>
-        <input type="text" id="pxHexInput" class="px-hex-inp" maxlength="7" value="#38bdf8" aria-label="Hex color">
-        <input type="color" id="pxColorPicker" value="#38bdf8" class="px-color-inp" title="Cor personalizada">
-      </div>
-      <div class="px-palette-grid" id="pxPaletteGrid"></div>
-      <div class="px-sec-lbl" data-i18n="px.recent" style="margin-top:8px">Recentes</div>
-      <div class="px-palette-grid" id="pxRecentGrid"></div>
-      <div class="px-cursor-pos" id="pxCursorPos">0, 0</div>
+    <aside class="px-sidebar" id="pxSidebar">
+      <section class="px-card" data-px-card="preview">
+        <div class="px-card-hdr" draggable="true">
+          <span class="px-card-grip" title="Arraste para reordenar">⋮⋮</span>
+          <span class="px-sec-lbl" data-i18n="px.preview">Preview</span>
+          <div class="px-prev-scales" id="pxPrevScales">
+            <button type="button" class="px-scale-btn" data-px-prev-scale="1">1×</button>
+            <button type="button" class="px-scale-btn on" data-px-prev-scale="2">2×</button>
+            <button type="button" class="px-scale-btn" data-px-prev-scale="4">4×</button>
+          </div>
+          <button type="button" class="px-card-toggle" aria-label="Recolher">▾</button>
+        </div>
+        <div class="px-card-body">
+          <div class="px-preview-box">
+            <canvas id="pxPreviewCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-card" data-px-card="palette">
+        <div class="px-card-hdr" draggable="true">
+          <span class="px-card-grip" title="Arraste para reordenar">⋮⋮</span>
+          <span class="px-sec-lbl" data-i18n="px.palette">Paleta</span>
+          <span class="px-card-spacer"></span>
+          <button type="button" class="px-card-toggle" aria-label="Recolher">▾</button>
+        </div>
+        <div class="px-card-body">
+          <div class="px-active-color-row">
+            <button type="button" class="px-dual-swatch" id="pxSwapColorsBtn" data-i18n-title="px.swap_colors" title="Trocar cor primária/secundária (X)">
+              <span class="px-secondary-swatch" id="pxSecondarySwatch"></span>
+              <span class="px-active-swatch" id="pxActiveSwatch"></span>
+            </button>
+            <input type="text" id="pxHexInput" class="px-hex-inp" maxlength="7" value="#38bdf8" aria-label="Hex color">
+            <button type="button" class="px-mini-btn px-drop-btn" id="pxPickDropBtn" data-i18n-title="px.tool.eyedropper" title="Conta-gotas (I)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg></button>
+          </div>
+          <div class="px-sv-wrap" id="pxSvWrap">
+            <canvas id="pxSvCanvas" width="236" height="118"></canvas>
+            <span class="px-sv-cursor" id="pxSvCursor"></span>
+          </div>
+          <input type="range" id="pxHueSlider" class="px-hue-slider" min="0" max="360" value="198" aria-label="Hue">
+          <div class="px-rgb-row">
+            <label><span>R</span><input type="number" id="pxRgbR" min="0" max="255" value="56"></label>
+            <label><span>G</span><input type="number" id="pxRgbG" min="0" max="255" value="189"></label>
+            <label><span>B</span><input type="number" id="pxRgbB" min="0" max="255" value="248"></label>
+          </div>
+          <div class="px-sec-lbl" data-i18n="px.recent" style="margin-top:4px">Recentes</div>
+          <div class="px-palette-grid" id="pxRecentGrid"></div>
+
+          <div class="px-sec-hdr" style="margin-top:4px">
+            <span class="px-sec-lbl" data-i18n="px.proj_palette">Paleta do Projeto</span>
+            <div class="px-layer-hdr-btns">
+              <button type="button" class="px-mini-btn" id="pxExtractPalBtn" data-i18n-title="px.extract_pal" title="Extrair cores do desenho">⟳</button>
+              <button type="button" class="px-mini-btn" id="pxImportPalBtn" data-i18n-title="px.import_pal" title="Importar paleta (.hex / .gpl)">↓</button>
+            </div>
+          </div>
+          <div class="px-pal-exp-row">
+            <button type="button" class="px-scale-btn" id="pxExportHexBtn" data-i18n="px.export_hex">Exportar .hex</button>
+            <button type="button" class="px-scale-btn" id="pxExportGplBtn" data-i18n="px.export_gpl">Exportar .gpl</button>
+          </div>
+          <input type="file" id="pxPalFileInput" accept=".hex,.gpl,.txt" hidden>
+          <div class="px-palette-grid px-proj-pal-grid" id="pxProjectPalGrid"></div>
+        </div>
+      </section>
+
+      <section class="px-card" data-px-card="layers">
+        <div class="px-card-hdr" draggable="true">
+          <span class="px-card-grip" title="Arraste para reordenar">⋮⋮</span>
+          <span class="px-sec-lbl" data-i18n="px.layers">Camadas</span>
+          <span class="px-card-spacer"></span>
+          <div class="px-layer-hdr-btns">
+            <button type="button" class="px-mini-btn" id="pxLayerAddBtn" data-i18n-title="px.layer_add" title="Nova camada">+</button>
+            <button type="button" class="px-mini-btn" id="pxLayerMergeBtn" data-i18n-title="px.layer_merge" title="Mesclar com inferior (Ctrl+E)">↓</button>
+          </div>
+          <button type="button" class="px-card-toggle" aria-label="Recolher">▾</button>
+        </div>
+        <div class="px-card-body">
+          <div class="px-opacity-row">
+            <select id="pxLayerBlend" class="tcalc-sel px-blend-sel" data-i18n-title="px.blend_mode" title="Modo de mesclagem">
+              <option value="source-over" data-i18n="px.blend_normal">Normal</option>
+              <option value="multiply" data-i18n="px.blend_multiply">Multiplicar</option>
+              <option value="screen" data-i18n="px.blend_screen">Tela</option>
+              <option value="overlay" data-i18n="px.blend_overlay">Sobrepor</option>
+            </select>
+            <input type="range" id="pxLayerOpacity" min="0" max="100" value="100">
+            <span id="pxLayerOpacityVal">100%</span>
+          </div>
+          <div class="px-layers-list" id="pxLayersList"></div>
+        </div>
+      </section>
+
+      <section class="px-card" data-px-card="transform">
+        <div class="px-card-hdr" draggable="true">
+          <span class="px-card-grip" title="Arraste para reordenar">⋮⋮</span>
+          <span class="px-sec-lbl" data-i18n="px.transform">Transformar</span>
+          <span class="px-card-spacer"></span>
+          <button type="button" class="px-card-toggle" aria-label="Recolher">▾</button>
+        </div>
+        <div class="px-card-body">
+          <div class="px-transform-grid">
+            <button type="button" class="px-tf-btn" id="pxFlipHBtn" data-i18n="px.flip_h" title="Espelhar horizontalmente">⇆ H</button>
+            <button type="button" class="px-tf-btn" id="pxFlipVBtn" data-i18n="px.flip_v" title="Espelhar verticalmente">⇅ V</button>
+            <button type="button" class="px-tf-btn" id="pxRotateBtn" data-i18n="px.rotate_90" title="Girar 90°">↻ 90°</button>
+            <button type="button" class="px-tf-btn" id="pxResizeBtn" data-i18n="px.resize_canvas" title="Redimensionar tela">⤢ Tela</button>
+            <button type="button" class="px-tf-btn" id="pxCropBtn" data-i18n="px.crop_btn" title="Aparar bordas vazias">✂ Crop</button>
+            <button type="button" class="px-tf-btn" id="pxOutlineBtn" data-i18n="px.outline_btn" title="Contorno configurável">▣ Outline</button>
+            <button type="button" class="px-tf-btn" id="pxSelAllBtn" data-i18n="px.sel_all" title="Selecionar tudo (Ctrl+A)">⊞ Tudo</button>
+            <button type="button" class="px-tf-btn" id="pxSelInvertBtn" data-i18n="px.sel_invert" title="Inverter seleção (Ctrl+Shift+I)">⇄ Inv. Sel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-card" data-px-card="colors">
+        <div class="px-card-hdr" draggable="true">
+          <span class="px-card-grip" title="Arraste para reordenar">⋮⋮</span>
+          <span class="px-sec-lbl" data-i18n="px.colors_adj">Cores</span>
+          <span class="px-card-spacer"></span>
+          <button type="button" class="px-card-toggle" aria-label="Recolher">▾</button>
+        </div>
+        <div class="px-card-body">
+          <div class="px-transform-grid">
+            <button type="button" class="px-tf-btn px-tf-wide" id="pxHslBtn" data-i18n="px.hsl_btn">Ajustar HSL…</button>
+            <button type="button" class="px-tf-btn" id="pxInvertColBtn" data-i18n="px.invert_colors">Inverter</button>
+            <button type="button" class="px-tf-btn" id="pxGrayscaleBtn" data-i18n="px.grayscale">Cinza</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-card" data-px-card="ref">
+        <div class="px-card-hdr" draggable="true">
+          <span class="px-card-grip" title="Arraste para reordenar">⋮⋮</span>
+          <span class="px-sec-lbl" data-i18n="px.ref_img">Referência</span>
+          <span class="px-card-spacer"></span>
+          <div class="px-layer-hdr-btns">
+            <button type="button" class="px-mini-btn" id="pxRefLoadBtn" data-i18n-title="px.ref_load" title="Abrir imagem de referência">+</button>
+            <button type="button" class="px-mini-btn" id="pxRefClearBtn" data-i18n-title="px.ref_clear" title="Remover referência">×</button>
+          </div>
+          <button type="button" class="px-card-toggle" aria-label="Recolher">▾</button>
+        </div>
+        <div class="px-card-body">
+          <input type="file" id="pxRefFileInput" accept="image/*" hidden>
+          <div class="px-opacity-row" id="pxRefOpacityRow" style="display:none">
+            <input type="range" id="pxRefOpacity" min="0" max="100" value="40">
+            <span id="pxRefOpacityVal">40%</span>
+          </div>
+        </div>
+      </section>
     </aside>
+  </div>
+
+  <footer class="px-statusbar">
+    <span class="px-sb-item" id="pxCursorPos">0, 0</span>
+    <span class="px-sb-item px-sb-col"><span class="px-sb-swatch" id="pxStatusSwatch"></span><span id="pxStatusColor">—</span></span>
+    <span class="px-sb-item" id="pxStatusSel"></span>
+    <span class="px-sb-spacer"></span>
+    <span class="px-sb-item" id="pxStatusDims">16×16</span>
+    <span class="px-sb-item" id="pxStatusZoom">100%</span>
+  </footer>
+</div>
+
+<div id="pxHslModalBackdrop">
+  <div class="dash-modal" role="dialog" aria-modal="true">
+    <div class="dash-modal-title" data-i18n="px.hsl_title">Ajustar HSL</div>
+    <div class="px-adj-row">
+      <label for="pxHslH" data-i18n="px.hsl_h">Matiz</label>
+      <input type="range" id="pxHslH" min="-180" max="180" value="0">
+      <span id="pxHslHVal">0°</span>
+    </div>
+    <div class="px-adj-row">
+      <label for="pxHslS" data-i18n="px.hsl_s">Saturação</label>
+      <input type="range" id="pxHslS" min="-100" max="100" value="0">
+      <span id="pxHslSVal">0%</span>
+    </div>
+    <div class="px-adj-row">
+      <label for="pxHslL" data-i18n="px.hsl_l">Brilho</label>
+      <input type="range" id="pxHslL" min="-100" max="100" value="0">
+      <span id="pxHslLVal">0%</span>
+    </div>
+    <div class="dash-modal-btns" style="margin-top:14px">
+      <button type="button" class="dash-btn" id="pxHslCancelBtn" data-i18n="exp.cancel_btn">Cancelar</button>
+      <button type="button" class="dash-btn primary" id="pxHslConfirmBtn" data-i18n="px.apply">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<div id="pxOutlineModalBackdrop">
+  <div class="dash-modal" role="dialog" aria-modal="true">
+    <div class="dash-modal-title" data-i18n="px.outline_title">Contorno (Outline)</div>
+    <div class="px-adj-row">
+      <label for="pxOutColor" data-i18n="px.out_color">Cor</label>
+      <input type="color" id="pxOutColor" value="#000000" class="cfg-color-inp">
+      <span id="pxOutColorHex" style="font-family:Consolas,monospace;font-size:12px;color:#d4d4d8">#000000</span>
+    </div>
+    <div class="seg-btns" id="pxOutModeSeg" style="width:100%;margin-top:10px">
+      <button type="button" data-px-out-mode="outside" class="on" style="flex:1" data-i18n="px.out_outside">Externo</button>
+      <button type="button" data-px-out-mode="inside" style="flex:1" data-i18n="px.out_inside">Interno</button>
+    </div>
+    <div class="seg-btns" id="pxOutDirSeg" style="width:100%;margin-top:8px">
+      <button type="button" data-px-out-dir="4" class="on" style="flex:1" data-i18n="px.out_4dir">4-direções</button>
+      <button type="button" data-px-out-dir="8" style="flex:1" data-i18n="px.out_8dir">8-direções</button>
+    </div>
+    <div class="px-adj-row" style="margin-top:10px">
+      <label for="pxOutThick" data-i18n="px.out_thick">Espessura</label>
+      <input type="range" id="pxOutThick" min="1" max="4" value="1">
+      <span id="pxOutThickVal">1px</span>
+    </div>
+    <div class="dash-modal-btns" style="margin-top:14px">
+      <button type="button" class="dash-btn" id="pxOutCancelBtn" data-i18n="exp.cancel_btn">Cancelar</button>
+      <button type="button" class="dash-btn primary" id="pxOutConfirmBtn" data-i18n="px.apply">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<div id="pxResizeModalBackdrop">
+  <div class="dash-modal" role="dialog" aria-modal="true">
+    <div class="dash-modal-title" data-i18n="px.resize_title">Redimensionar Tela</div>
+    <div class="dash-modal-desc" data-i18n="px.resize_desc">Altera o tamanho do canvas sem esticar os pixels.</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+      <label class="px-modal-lbl" style="margin:0;flex:1"><span data-i18n="px.width">Largura</span>
+        <input type="number" id="pxResizeW" min="4" max="4096" value="16" class="cfg-num-inp" style="width:100%;margin-top:4px">
+      </label>
+      <span style="color:#a1a1aa;margin-top:16px">×</span>
+      <label class="px-modal-lbl" style="margin:0;flex:1"><span data-i18n="px.height">Altura</span>
+        <input type="number" id="pxResizeH" min="4" max="4096" value="16" class="cfg-num-inp" style="width:100%;margin-top:4px">
+      </label>
+    </div>
+    <div class="seg-btns" id="pxResizeAnchorSeg" style="width:100%;margin-top:10px">
+      <button type="button" data-px-anchor="center" class="on" style="flex:1" data-i18n="px.anchor_center">Centro</button>
+      <button type="button" data-px-anchor="tl" style="flex:1" data-i18n="px.anchor_tl">Topo-Esquerda</button>
+    </div>
+    <div class="dash-modal-btns" style="margin-top:14px">
+      <button type="button" class="dash-btn" id="pxResizeCancelBtn" data-i18n="exp.cancel_btn">Cancelar</button>
+      <button type="button" class="dash-btn primary" id="pxResizeConfirmBtn" data-i18n="px.apply">Aplicar</button>
+    </div>
   </div>
 </div>
 
@@ -1202,9 +1462,9 @@
       <button type="button" data-px-size="custom" style="flex:1" data-i18n="px.new_custom">Personalizado</button>
     </div>
     <div id="pxCustomSizeRow" style="display:none;gap:8px;align-items:center;margin-top:8px">
-      <input type="number" id="pxCustomW" min="4" max="128" value="24" class="cfg-num-inp" style="flex:1">
+      <input type="number" id="pxCustomW" min="4" max="4096" value="24" class="cfg-num-inp" style="flex:1">
       <span style="color:#a1a1aa">×</span>
-      <input type="number" id="pxCustomH" min="4" max="128" value="24" class="cfg-num-inp" style="flex:1">
+      <input type="number" id="pxCustomH" min="4" max="4096" value="24" class="cfg-num-inp" style="flex:1">
     </div>
     <div class="dash-modal-btns" style="margin-top:14px">
       <button type="button" class="dash-btn" id="pxNewCancelBtn" data-i18n="exp.cancel_btn">Cancelar</button>

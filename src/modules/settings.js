@@ -515,6 +515,7 @@ function renderSettingsModal() {
     $('cfgUndoLimitSel').value = String(wbColorPrefs.undoLimit || 80);
   }
   renderSettingsShortcutsGrid();
+  if (typeof window.pxRenderSettingsModal === 'function') window.pxRenderSettingsModal();
 }
 
 function renderShortcutsModal() {

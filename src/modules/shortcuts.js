@@ -665,6 +665,9 @@ async function initDesktopApp() {
     activeFileName = effSt.active_file || '';
     desktopFiles = effSt.files || [];
     syncDesktopConnMeta(effSt);
+    if (typeof window.pxRefreshList === 'function') {
+      desktopPixelFiles = await window.pxRefreshList();
+    }
     boardLoadedInSession = false;
     $('linkFileBtn').style.display = 'none';
     $('downloadJsonBtn').textContent = t('menu.export_json');

@@ -42,7 +42,7 @@ def _parse_popout_name():
 
 
 POPOUT_NAME = _parse_popout_name()
-APP_VERSION = "1.8.0"
+APP_VERSION = "1.8.1"
 
 
 def get_app_root() -> Path:
@@ -1634,10 +1634,32 @@ class DesktopApi:
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
-    def _pixel_dir(self) -> Path:
-        p = self._get_save_dir() / "pixelart"
+    def _get_workspace_root(self) -> Path:
+        save_dir = self._get_save_dir()
+        if save_dir.name.lower() in ("quadros", "boards"):
+            return save_dir.parent
+        return save_dir
+
+    def _module_dir(self, folder_name: str) -> Path:
+        # Pastas separadas na raiz do WarriorBoard: "Pixel Art", "Desenhos", "Edições"
+        p = self._get_workspace_root() / folder_name
         p.mkdir(parents=True, exist_ok=True)
         return p
+
+    def _pixel_dir(self) -> Path:
+        new_dir = self._module_dir("Pixel Art")
+        old_dir = self._get_save_dir() / "pixelart"
+        if old_dir.exists() and old_dir.resolve() != new_dir.resolve():
+            try:
+                for f in old_dir.glob("*.pxart"):
+                    dest = new_dir / f.name
+                    if not dest.exists():
+                        shutil.move(str(f), str(dest))
+                if not any(old_dir.iterdir()):
+                    old_dir.rmdir()
+            except Exception:
+                pass
+        return new_dir
 
     def _sanitize_pixel_name(self, name: str) -> str:
         stem = Path(str(name or "PixelArt")).stem.strip()

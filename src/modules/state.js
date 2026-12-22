@@ -1737,6 +1737,9 @@ $('dashChooseFolderBtn').onclick = async () => {
     activeFileName = res.active_file || '';
     desktopFiles = res.files || [];
     syncDesktopConnMeta(res);
+    if (typeof window.pxRefreshList === 'function') {
+      desktopPixelFiles = await window.pxRefreshList();
+    }
     boardLoadedInSession = false;
     renderDashboard();
     showKbToast(t('dash.toast.folder_updated'));
