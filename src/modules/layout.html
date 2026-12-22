@@ -644,8 +644,11 @@
       </button>
     </div>
   </div>
-  <div class="dash-grid-wrap">
-    <div class="dash-grid" id="dashGrid"></div>
+  <div class="dash-body">
+    <aside class="dash-sidebar" id="dashSidebar"></aside>
+    <div class="dash-grid-wrap">
+      <div class="dash-sections" id="dashSections"></div>
+    </div>
   </div>
 </div>
 
@@ -717,6 +720,26 @@
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
               <button type="button" class="dash-btn" id="cfgExportPrefsBtn" data-i18n="cfg.gen.export_prefs">⬆️ Exportar Preferências</button>
               <button type="button" class="dash-btn" id="cfgImportPrefsBtn" data-i18n="cfg.gen.import_prefs">⬇️ Importar Preferências</button>
+            </div>
+          </div>
+
+          <div class="cfg-card" id="cfgHomeOrderCard">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div>
+                <div class="cfg-card-title" data-i18n="cfg.home.title">Ordem da Tela Inicial (Home)</div>
+                <div class="cfg-card-desc" data-i18n="cfg.home.desc">Personalize a ordem dos botões da barra lateral esquerda e das seções da Home.</div>
+              </div>
+              <button type="button" class="dash-btn" id="cfgResetHomeOrderBtn" style="padding:5px 10px;font-size:11.5px" data-i18n="cfg.home.reset">↺ Restaurar Ordem Padrão</button>
+            </div>
+            <div class="cfg-home-order-grid">
+              <div>
+                <div class="cfg-home-order-lbl" data-i18n="cfg.home.sidebar_lbl">Botões da Barra Lateral</div>
+                <div id="cfgHomeSidebarOrderList" class="cfg-home-order-list"></div>
+              </div>
+              <div>
+                <div class="cfg-home-order-lbl" data-i18n="cfg.home.sections_lbl">Seções da Home</div>
+                <div id="cfgHomeSectionOrderList" class="cfg-home-order-list"></div>
+              </div>
             </div>
           </div>
         </section>

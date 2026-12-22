@@ -299,6 +299,66 @@ function renderSettingsKanbanBuilder() {
   });
 }
 
+function renderSettingsHomeOrderList(mountId, prefKey) {
+  const list = $(mountId);
+  if (!list) return;
+  list.innerHTML = '';
+  const order = typeof normalizeHomeOrder === 'function'
+    ? normalizeHomeOrder(wbColorPrefs[prefKey])
+    : ['whiteboard', 'pixel', 'draw', 'editor'];
+  wbColorPrefs[prefKey] = order;
+
+  const icons = (typeof HOME_MODULE_ICONS !== 'undefined')
+    ? HOME_MODULE_ICONS
+    : { whiteboard: '🗂', pixel: '👾', draw: '🖌', editor: '🖼' };
+
+  order.forEach((modId, idx) => {
+    const row = document.createElement('div');
+    row.className = 'cfg-home-order-row';
+
+    const ico = document.createElement('span');
+    ico.textContent = icons[modId] || '•';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'cfg-ho-lbl';
+    lbl.textContent = t('dash.mod.' + modId);
+
+    const upB = document.createElement('button');
+    upB.type = 'button';
+    upB.className = 'tbe-mini';
+    upB.textContent = '↑';
+    upB.disabled = idx === 0;
+    upB.onclick = () => {
+      [order[idx - 1], order[idx]] = [order[idx], order[idx - 1]];
+      wbColorPrefs[prefKey] = order;
+      saveWbColorPrefs();
+      renderSettingsHomeOrder();
+      if (typeof renderDashboard === 'function') renderDashboard();
+    };
+
+    const dnB = document.createElement('button');
+    dnB.type = 'button';
+    dnB.className = 'tbe-mini';
+    dnB.textContent = '↓';
+    dnB.disabled = idx === order.length - 1;
+    dnB.onclick = () => {
+      [order[idx + 1], order[idx]] = [order[idx], order[idx + 1]];
+      wbColorPrefs[prefKey] = order;
+      saveWbColorPrefs();
+      renderSettingsHomeOrder();
+      if (typeof renderDashboard === 'function') renderDashboard();
+    };
+
+    row.append(ico, lbl, upB, dnB);
+    list.appendChild(row);
+  });
+}
+
+function renderSettingsHomeOrder() {
+  renderSettingsHomeOrderList('cfgHomeSidebarOrderList', 'homeSidebarOrder');
+  renderSettingsHomeOrderList('cfgHomeSectionOrderList', 'homeSectionOrder');
+}
+
 function renderSettingsToolbarTab() {
   const mount = $('cfgToolbarItemsMount');
   if (!mount || !isSettingsModalOpen()) return;
@@ -438,6 +498,7 @@ function renderSettingsModal() {
   renderSettingsThemesSection();
   renderSettingsKanbanBuilder();
   renderSettingsToolbarTab();
+  renderSettingsHomeOrder();
 
   if ($('cfgTrackpadToggle')) $('cfgTrackpadToggle').checked = !!wbColorPrefs.trackpadMode;
   renderSettingsAutoReturnGrid();
@@ -622,6 +683,16 @@ function setWbLang(newLang) {
         return;
       }
       $('prefsImportFileInput')?.click();
+    };
+  }
+  if ($('cfgResetHomeOrderBtn')) {
+    $('cfgResetHomeOrderBtn').onclick = () => {
+      const def = (typeof HOME_MODULE_IDS !== 'undefined') ? [...HOME_MODULE_IDS] : ['whiteboard', 'pixel', 'draw', 'editor'];
+      wbColorPrefs.homeSidebarOrder = [...def];
+      wbColorPrefs.homeSectionOrder = [...def];
+      saveWbColorPrefs();
+      renderSettingsHomeOrder();
+      if (typeof renderDashboard === 'function') renderDashboard();
     };
   }
   if ($('cfgRecreateWelcomeBtn')) {

@@ -1954,6 +1954,20 @@ function normalizeKanbanDefaultPref(rawKb) {
   return out;
 }
 
+const HOME_MODULE_IDS = ['whiteboard', 'pixel', 'draw', 'editor'];
+function normalizeHomeOrder(arr) {
+  const out = [];
+  if (Array.isArray(arr)) {
+    arr.forEach(id => {
+      if (HOME_MODULE_IDS.includes(id) && !out.includes(id)) out.push(id);
+    });
+  }
+  HOME_MODULE_IDS.forEach(id => {
+    if (!out.includes(id)) out.push(id);
+  });
+  return out;
+}
+
 function normalizeWbColorPrefs(raw) {
   const defShortcuts = (typeof WB_DEFAULT_SHORTCUTS !== 'undefined')
     ? { ...WB_DEFAULT_SHORTCUTS }
@@ -1979,7 +1993,9 @@ function normalizeWbColorPrefs(raw) {
     shapeKeysCleared: true,
     zoomSpeed: 1.0,
     mouseBounceMs: 55,
-    undoLimit: 80
+    undoLimit: 80,
+    homeSidebarOrder: [...HOME_MODULE_IDS],
+    homeSectionOrder: [...HOME_MODULE_IDS]
   };
   if (!raw || typeof raw !== 'object') return out;
   if (raw.lang === 'en' || raw.lang === 'pt') out.lang = raw.lang;
@@ -2051,6 +2067,8 @@ function normalizeWbColorPrefs(raw) {
     const ul = Math.round(Number(raw.undoLimit));
     if (Number.isFinite(ul) && ul >= 20) out.undoLimit = Math.min(300, ul);
   }
+  out.homeSidebarOrder = normalizeHomeOrder(raw.homeSidebarOrder);
+  out.homeSectionOrder = normalizeHomeOrder(raw.homeSectionOrder);
   if (Array.isArray(raw.favs)) {
     for (let i = 0; i < 25; i++) {
       if (raw.favs[i]) out.favs[i] = normalizeHex6(raw.favs[i], DEFAULT_FAV_PALETTE[i]);

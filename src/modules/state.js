@@ -1435,142 +1435,250 @@ window.wbOpenDashboard = async function() {
   $('dashboardOverlay').classList.add('open');
 };
 
+const dashExpandedSections = new Set();
+const HOME_MODULE_ICONS = {
+  whiteboard: '🗂',
+  pixel: '👾',
+  draw: '🖌',
+  editor: '🖼'
+};
+const HOME_MODULE_READY = {
+  whiteboard: true,
+  pixel: false,
+  draw: false,
+  editor: false
+};
+
+function buildDashBoardCard(f, connectedSet) {
+  const card = document.createElement('div');
+  card.className = 'dash-card';
+  card.title = (f.stem || stemName(f.name));
+
+  const thumbWrap = document.createElement('div');
+  thumbWrap.className = 'dash-thumb';
+  if (f.thumb) {
+    const img = document.createElement('img');
+    img.src = f.thumb;
+    img.alt = f.stem || f.name;
+    thumbWrap.appendChild(img);
+  } else {
+    const empty = document.createElement('div');
+    empty.className = 'dash-thumb-empty';
+    empty.innerHTML = `<span style="font-size:20px;opacity:.45">🗂</span><span>${t('dash.open_preview')}</span>`;
+    thumbWrap.appendChild(empty);
+  }
+
+  if (connectedSet.has(f.name)) {
+    const badge = document.createElement('button');
+    badge.type = 'button';
+    badge.className = 'dash-connected-badge';
+    badge.innerHTML = `<span>${t('dash.connected')}</span><span style="font-size:11px;line-height:1;opacity:.9">✕</span>`;
+    badge.title = t('dash.disconnect_tip');
+    badge.onclick = async ev => {
+      ev.stopPropagation();
+      if (!window.pywebview?.api?.disconnect_tab) return;
+      const res = await window.pywebview.api.disconnect_tab(f.name);
+      if (res && res.ok) {
+        syncDesktopConnMeta(res);
+        desktopFiles = res.files || desktopFiles;
+        renderDashboard();
+        showKbToast(t('dash.disconnected_toast'));
+      }
+    };
+    thumbWrap.appendChild(badge);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'dash-card-actions';
+
+  const renBtn = document.createElement('button');
+  renBtn.className = 'dash-icon-btn';
+  renBtn.textContent = '✏️';
+  renBtn.title = t('dash.rename_tip');
+  renBtn.onclick = ev => { ev.stopPropagation(); openDashModal('rename', f); };
+  actions.appendChild(renBtn);
+
+  const dupBtn = document.createElement('button');
+  dupBtn.className = 'dash-icon-btn';
+  dupBtn.textContent = '⧉';
+  dupBtn.title = t('dash.dup_tip');
+  dupBtn.onclick = async ev => {
+    ev.stopPropagation();
+    if (!window.pywebview?.api?.duplicate_file) return;
+    const res = await window.pywebview.api.duplicate_file(f.name);
+    if (res && res.ok) {
+      desktopFiles = res.files || desktopFiles;
+      renderDashboard();
+      showKbToast(t('dash.toast.duplicated'));
+    } else if (res && res.error) {
+      showKbToast(res.error);
+    }
+  };
+  actions.appendChild(dupBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'dash-icon-btn danger';
+  delBtn.textContent = '🗑';
+  delBtn.title = t('dash.del_tip');
+  delBtn.onclick = ev => { ev.stopPropagation(); openDashModal('delete', f); };
+  actions.appendChild(delBtn);
+
+  thumbWrap.appendChild(actions);
+  card.appendChild(thumbWrap);
+
+  const meta = document.createElement('div');
+  meta.className = 'dash-card-meta';
+  const titleEl = document.createElement('div');
+  titleEl.className = 'dash-card-title';
+  titleEl.textContent = f.stem || stemName(f.name);
+  const dateEl = document.createElement('div');
+  dateEl.className = 'dash-card-date';
+  dateEl.textContent = formatDashDate(f.mtime) || t('dash.saved_in_folder');
+  meta.appendChild(titleEl);
+  meta.appendChild(dateEl);
+  card.appendChild(meta);
+
+  card.onclick = () => openBoardFromDashboard(f.name);
+  return card;
+}
+
 function renderDashboard() {
   const pathEl = $('dashFolderPath');
   const pillEl = $('dashFolderPill');
   const abtDirEl = $('cfgAboutSaveDir');
-  const grid = $('dashGrid');
+  const sidebar = $('dashSidebar');
+  const sectionsWrap = $('dashSections');
   if (pathEl) pathEl.textContent = desktopSaveDir || '';
   if (pillEl) pillEl.title = desktopSaveDir || '';
   if (abtDirEl) abtDirEl.textContent = desktopSaveDir || '—';
-  if (!grid) return;
 
-  const q = (($('dashSearchInput') && $('dashSearchInput').value) || '').trim().toLowerCase();
-  const list = q
+  const sideOrder = typeof normalizeHomeOrder === 'function'
+    ? normalizeHomeOrder(wbColorPrefs && wbColorPrefs.homeSidebarOrder)
+    : ['whiteboard', 'pixel', 'draw', 'editor'];
+  const secOrder = typeof normalizeHomeOrder === 'function'
+    ? normalizeHomeOrder(wbColorPrefs && wbColorPrefs.homeSectionOrder)
+    : ['whiteboard', 'pixel', 'draw', 'editor'];
+
+  if (sidebar) {
+    sidebar.innerHTML = '';
+    const hdr = document.createElement('div');
+    hdr.className = 'dash-side-title';
+    hdr.textContent = t('dash.sidebar_title');
+    sidebar.appendChild(hdr);
+
+    sideOrder.forEach(modId => {
+      const ready = !!HOME_MODULE_READY[modId];
+      const name = t('dash.mod.' + modId);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dash-side-btn' + (modId === 'whiteboard' ? ' is-primary' : '') + (ready ? '' : ' is-soon');
+      btn.title = ready ? t('dash.new_board_tip') : t('dash.coming_soon_toast', { name });
+      const ico = document.createElement('span');
+      ico.className = 'dash-side-ico';
+      ico.textContent = HOME_MODULE_ICONS[modId] || '•';
+      const lbl = document.createElement('span');
+      lbl.className = 'dash-side-lbl';
+      lbl.textContent = name;
+      btn.append(ico, lbl);
+      if (!ready) {
+        const badge = document.createElement('span');
+        badge.className = 'dash-side-badge';
+        badge.textContent = t('dash.coming_soon');
+        btn.appendChild(badge);
+      }
+      btn.onclick = () => {
+        if (modId === 'whiteboard') openDashModal('create');
+        else showKbToast(t('dash.coming_soon_toast', { name }));
+      };
+      sidebar.appendChild(btn);
+    });
+  }
+
+  if (!sectionsWrap) return;
+  sectionsWrap.innerHTML = '';
+
+  const qRaw = ($('dashSearchInput') && $('dashSearchInput').value) || '';
+  const q = qRaw.trim().toLowerCase();
+  const wbList = q
     ? desktopFiles.filter(f => (f.stem || stemName(f.name)).toLowerCase().includes(q))
     : desktopFiles;
-
   const connectedSet = new Set(desktopConnectedFiles || []);
-  grid.innerHTML = '';
 
-  const newCard = document.createElement('div');
-  newCard.className = 'dash-card dash-card-new';
-  newCard.title = t('dash.new_board_tip');
-  newCard.innerHTML = `
-    <div class="dash-thumb">
-      <div class="dash-plus">+</div>
-    </div>
-    <div class="dash-card-meta">
-      <div class="dash-card-title">${t('dash.new_board')}</div>
-      <div class="dash-card-date">${t('dash.new_board_sub')}</div>
-    </div>`;
-  newCard.onclick = () => openDashModal('create');
-  grid.appendChild(newCard);
+  secOrder.forEach(modId => {
+    const ready = !!HOME_MODULE_READY[modId];
+    const name = t('dash.mod.' + modId);
+    if (q && !ready) return;
 
-  list.forEach(f => {
-    const card = document.createElement('div');
-    card.className = 'dash-card';
-    card.title = (f.stem || stemName(f.name));
+    const sec = document.createElement('section');
+    sec.className = 'dash-sec';
+    sec.dataset.homeSection = modId;
 
-    const thumbWrap = document.createElement('div');
-    thumbWrap.className = 'dash-thumb';
-    if (f.thumb) {
-      const img = document.createElement('img');
-      img.src = f.thumb;
-      img.alt = f.stem || f.name;
-      thumbWrap.appendChild(img);
-    } else {
-      const empty = document.createElement('div');
-      empty.className = 'dash-thumb-empty';
-      empty.innerHTML = `<span style="font-size:20px;opacity:.45">🗂</span><span>${t('dash.open_preview')}</span>`;
-      thumbWrap.appendChild(empty);
+    const header = document.createElement('div');
+    header.className = 'dash-sec-header';
+    const title = document.createElement('span');
+    title.className = 'dash-sec-title';
+    title.textContent = `${HOME_MODULE_ICONS[modId] || ''} ${name}`.trim();
+    const line = document.createElement('div');
+    line.className = 'dash-sec-line';
+    header.append(title, line);
+
+    if (modId === 'whiteboard') {
+      const cnt = document.createElement('span');
+      cnt.className = 'dash-sec-count';
+      cnt.textContent = String(wbList.length);
+      header.appendChild(cnt);
     }
+    sec.appendChild(header);
 
-    if (connectedSet.has(f.name)) {
-      const badge = document.createElement('button');
-      badge.type = 'button';
-      badge.className = 'dash-connected-badge';
-      badge.innerHTML = `<span>${t('dash.connected')}</span><span style="font-size:11px;line-height:1;opacity:.9">✕</span>`;
-      badge.title = t('dash.disconnect_tip');
-      badge.onclick = async ev => {
-        ev.stopPropagation();
-        if (!window.pywebview?.api?.disconnect_tab) return;
-        const res = await window.pywebview.api.disconnect_tab(f.name);
-        if (res && res.ok) {
-          syncDesktopConnMeta(res);
-          desktopFiles = res.files || desktopFiles;
-          renderDashboard();
-          showKbToast(t('dash.disconnected_toast'));
-        }
-      };
-      thumbWrap.appendChild(badge);
-    }
+    const grid = document.createElement('div');
+    grid.className = 'dash-sec-grid';
 
-    const actions = document.createElement('div');
-    actions.className = 'dash-card-actions';
+    if (modId === 'whiteboard') {
+      const expanded = !!q || dashExpandedSections.has(modId);
+      const visible = (!expanded && wbList.length > 6) ? wbList.slice(0, 6) : wbList;
+      visible.forEach(f => grid.appendChild(buildDashBoardCard(f, connectedSet)));
 
-    const renBtn = document.createElement('button');
-    renBtn.className = 'dash-icon-btn';
-    renBtn.textContent = '✏️';
-    renBtn.title = t('dash.rename_tip');
-    renBtn.onclick = ev => { ev.stopPropagation(); openDashModal('rename', f); };
-    actions.appendChild(renBtn);
-
-    const dupBtn = document.createElement('button');
-    dupBtn.className = 'dash-icon-btn';
-    dupBtn.textContent = '⧉';
-    dupBtn.title = t('dash.dup_tip');
-    dupBtn.onclick = async ev => {
-      ev.stopPropagation();
-      if (!window.pywebview?.api?.duplicate_file) return;
-      const res = await window.pywebview.api.duplicate_file(f.name);
-      if (res && res.ok) {
-        desktopFiles = res.files || desktopFiles;
-        renderDashboard();
-        showKbToast(t('dash.toast.duplicated'));
-      } else if (res && res.error) {
-        showKbToast(res.error);
+      if (desktopFiles.length === 0) {
+        const note = document.createElement('div');
+        note.className = 'dash-empty-note';
+        note.textContent = t('dash.empty_folder');
+        grid.appendChild(note);
+      } else if (wbList.length === 0) {
+        const note = document.createElement('div');
+        note.className = 'dash-empty-note';
+        note.textContent = t('dash.empty_search', { q: qRaw.trim() });
+        grid.appendChild(note);
       }
-    };
-    actions.appendChild(dupBtn);
+      sec.appendChild(grid);
 
-    const delBtn = document.createElement('button');
-    delBtn.className = 'dash-icon-btn danger';
-    delBtn.textContent = '🗑';
-    delBtn.title = t('dash.del_tip');
-    delBtn.onclick = ev => { ev.stopPropagation(); openDashModal('delete', f); };
-    actions.appendChild(delBtn);
+      if (!q && wbList.length > 6) {
+        const tWrap = document.createElement('div');
+        tWrap.className = 'dash-sec-toggle-wrap';
+        const tBtn = document.createElement('button');
+        tBtn.type = 'button';
+        tBtn.className = 'dash-sec-toggle';
+        const extra = wbList.length - 6;
+        tBtn.title = expanded ? t('dash.collapse_less') : t('dash.expand_more', { n: extra });
+        tBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        tBtn.textContent = expanded ? '⌃' : '⌄';
+        tBtn.onclick = () => {
+          if (dashExpandedSections.has(modId)) dashExpandedSections.delete(modId);
+          else dashExpandedSections.add(modId);
+          renderDashboard();
+        };
+        tWrap.appendChild(tBtn);
+        sec.appendChild(tWrap);
+      }
+    } else {
+      const soon = document.createElement('div');
+      soon.className = 'dash-sec-coming';
+      soon.innerHTML = `<span class="dash-side-badge">${t('dash.coming_soon')}</span><span>${t('dash.coming_soon_sec', { name })}</span>`;
+      grid.appendChild(soon);
+      sec.appendChild(grid);
+    }
 
-    thumbWrap.appendChild(actions);
-    card.appendChild(thumbWrap);
-
-    const meta = document.createElement('div');
-    meta.className = 'dash-card-meta';
-    const titleEl = document.createElement('div');
-    titleEl.className = 'dash-card-title';
-    titleEl.textContent = f.stem || stemName(f.name);
-    const dateEl = document.createElement('div');
-    dateEl.className = 'dash-card-date';
-    dateEl.textContent = formatDashDate(f.mtime) || t('dash.saved_in_folder');
-    meta.appendChild(titleEl);
-    meta.appendChild(dateEl);
-    card.appendChild(meta);
-
-    card.onclick = () => openBoardFromDashboard(f.name);
-    grid.appendChild(card);
+    sectionsWrap.appendChild(sec);
   });
-
-  if (desktopFiles.length === 0) {
-    const note = document.createElement('div');
-    note.className = 'dash-empty-note';
-    note.textContent = t('dash.empty_folder');
-    grid.appendChild(note);
-  } else if (list.length === 0) {
-    const note = document.createElement('div');
-    note.className = 'dash-empty-note';
-    note.textContent = t('dash.empty_search', { q: $('dashSearchInput').value.trim() });
-    grid.appendChild(note);
-  }
 }
 
 $('dashChooseFolderBtn').onclick = async () => {

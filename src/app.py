@@ -42,7 +42,7 @@ def _parse_popout_name():
 
 
 POPOUT_NAME = _parse_popout_name()
-APP_VERSION = "1.6.2"
+APP_VERSION = "1.7.0"
 
 
 def get_app_root() -> Path:

@@ -1,5 +1,5 @@
 // ---------- INTERNACIONALIZAÇÃO (PT-BR / EN) ----------
-const WB_APP_VERSION = '1.6.2';
+const WB_APP_VERSION = '1.7.0';
 
 const WB_DEFAULT_SHORTCUTS = {
   select: 'v',
@@ -58,6 +58,21 @@ const WB_I18N = {
     'dash.toast.imported': 'Quadro importado com sucesso!',
     'dash.toast.already_in_folder': 'Este quadro já está na pasta atual.',
     'dash.toast.saved': 'Quadro salvo!',
+    'dash.sidebar_title': 'Criar Novo',
+    'dash.mod.whiteboard': 'Quadro Branco',
+    'dash.mod.pixel': 'Pixel Art',
+    'dash.mod.draw': 'Desenho',
+    'dash.mod.editor': 'Editor',
+    'dash.coming_soon': 'Em breve',
+    'dash.coming_soon_toast': '{name} — em breve!',
+    'dash.coming_soon_sec': 'O módulo {name} estará disponível em uma próxima atualização.',
+    'dash.expand_more': 'Mostrar mais ({n})',
+    'dash.collapse_less': 'Recolher',
+    'cfg.home.title': 'Ordem da Tela Inicial (Home)',
+    'cfg.home.desc': 'Personalize a ordem dos botões da barra lateral esquerda e das seções da Home.',
+    'cfg.home.sidebar_lbl': 'Botões da Barra Lateral',
+    'cfg.home.sections_lbl': 'Seções da Home',
+    'cfg.home.reset': '↺ Restaurar Ordem Padrão',
 
     // Connect Modal
     'conn.title': 'Conectar Quadro',
@@ -350,6 +365,21 @@ const WB_I18N = {
     'dash.toast.imported': 'Board imported!',
     'dash.toast.already_in_folder': 'This board is already in this folder.',
     'dash.toast.saved': 'Board saved!',
+    'dash.sidebar_title': 'Create New',
+    'dash.mod.whiteboard': 'White Board',
+    'dash.mod.pixel': 'Pixel Art',
+    'dash.mod.draw': 'Draw',
+    'dash.mod.editor': 'Editor',
+    'dash.coming_soon': 'Soon',
+    'dash.coming_soon_toast': '{name} — coming soon!',
+    'dash.coming_soon_sec': 'The {name} module will be available in an upcoming update.',
+    'dash.expand_more': 'Show more ({n})',
+    'dash.collapse_less': 'Collapse',
+    'cfg.home.title': 'Home Screen Order',
+    'cfg.home.desc': 'Customize the order of the left sidebar buttons and the Home sections.',
+    'cfg.home.sidebar_lbl': 'Sidebar Buttons',
+    'cfg.home.sections_lbl': 'Home Sections',
+    'cfg.home.reset': '↺ Restore Default Order',
 
     // Connect Modal
     'conn.title': 'Connect Board',
