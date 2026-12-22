@@ -1430,11 +1430,15 @@ window.wbOpenDashboard = async function() {
     activeFileName = st.active_file || '';
   }
   if ($('dashSearchInput')) $('dashSearchInput').value = '';
+  if (typeof window.pxRefreshList === 'function') {
+    desktopPixelFiles = await window.pxRefreshList();
+  }
   isDashboardOpen = true;
   renderDashboard();
   $('dashboardOverlay').classList.add('open');
 };
 
+let desktopPixelFiles = [];
 const dashExpandedSections = new Set();
 const HOME_MODULE_ICONS = {
   whiteboard: '🗂',
@@ -1444,7 +1448,7 @@ const HOME_MODULE_ICONS = {
 };
 const HOME_MODULE_READY = {
   whiteboard: true,
-  pixel: false,
+  pixel: true,
   draw: false,
   editor: false
 };
@@ -1588,6 +1592,7 @@ function renderDashboard() {
       }
       btn.onclick = () => {
         if (modId === 'whiteboard') openDashModal('create');
+        else if (modId === 'pixel' && typeof window.openPixelNewModal === 'function') window.openPixelNewModal();
         else showKbToast(t('dash.coming_soon_toast', { name }));
       };
       sidebar.appendChild(btn);
@@ -1622,10 +1627,13 @@ function renderDashboard() {
     line.className = 'dash-sec-line';
     header.append(title, line);
 
-    if (modId === 'whiteboard') {
+    if (modId === 'whiteboard' || modId === 'pixel') {
       const cnt = document.createElement('span');
       cnt.className = 'dash-sec-count';
-      cnt.textContent = String(wbList.length);
+      const secList = modId === 'whiteboard'
+        ? wbList
+        : (q ? desktopPixelFiles.filter(f => (f.stem || f.name).toLowerCase().includes(q)) : desktopPixelFiles);
+      cnt.textContent = String(secList.length);
       header.appendChild(cnt);
     }
     sec.appendChild(header);
@@ -1658,6 +1666,46 @@ function renderDashboard() {
         tBtn.type = 'button';
         tBtn.className = 'dash-sec-toggle';
         const extra = wbList.length - 6;
+        tBtn.title = expanded ? t('dash.collapse_less') : t('dash.expand_more', { n: extra });
+        tBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        tBtn.textContent = expanded ? '⌃' : '⌄';
+        tBtn.onclick = () => {
+          if (dashExpandedSections.has(modId)) dashExpandedSections.delete(modId);
+          else dashExpandedSections.add(modId);
+          renderDashboard();
+        };
+        tWrap.appendChild(tBtn);
+        sec.appendChild(tWrap);
+      }
+    } else if (modId === 'pixel') {
+      const pxList = q
+        ? desktopPixelFiles.filter(f => (f.stem || f.name).toLowerCase().includes(q))
+        : desktopPixelFiles;
+      const expanded = !!q || dashExpandedSections.has(modId);
+      const visible = (!expanded && pxList.length > 6) ? pxList.slice(0, 6) : pxList;
+      if (typeof window.buildDashPixelCard === 'function') {
+        visible.forEach(f => grid.appendChild(window.buildDashPixelCard(f)));
+      }
+      if (desktopPixelFiles.length === 0) {
+        const note = document.createElement('div');
+        note.className = 'dash-empty-note';
+        note.textContent = t('px.empty_section');
+        grid.appendChild(note);
+      } else if (pxList.length === 0) {
+        const note = document.createElement('div');
+        note.className = 'dash-empty-note';
+        note.textContent = t('dash.empty_search', { q: qRaw.trim() });
+        grid.appendChild(note);
+      }
+      sec.appendChild(grid);
+
+      if (!q && pxList.length > 6) {
+        const tWrap = document.createElement('div');
+        tWrap.className = 'dash-sec-toggle-wrap';
+        const tBtn = document.createElement('button');
+        tBtn.type = 'button';
+        tBtn.className = 'dash-sec-toggle';
+        const extra = pxList.length - 6;
         tBtn.title = expanded ? t('dash.collapse_less') : t('dash.expand_more', { n: extra });
         tBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         tBtn.textContent = expanded ? '⌃' : '⌄';

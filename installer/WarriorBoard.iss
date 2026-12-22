@@ -2,7 +2,7 @@
 ; Compile: ISCC.exe WarriorBoard.iss  -> gera Output\WarriorBoard-Setup-1.6.2.exe
 ; NAO inclui portable.txt: o modo instalado usa %APPDATA%\WarriorBoard e Documentos\WarriorBoard.
 #define AppName "WarriorBoard"
-#define AppVersion "1.7.0"
+#define AppVersion "1.8.0"
 #define AppExe "WarriorBoard.exe"
 
 [Setup]

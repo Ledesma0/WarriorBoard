@@ -1132,6 +1132,87 @@
   </div>
 </div>
 
+<div id="pixelArtOverlay" aria-hidden="true">
+  <header class="px-topbar">
+    <div class="px-top-left">
+      <button type="button" class="dash-btn" id="pxBackHomeBtn" data-i18n="px.back_home">← Home</button>
+      <span class="px-title" id="pxProjectTitle">Pixel Art</span>
+      <span class="px-dims" id="pxDimsBadge">16×16</span>
+      <span class="px-save-state" id="pxSaveState"></span>
+    </div>
+    <div class="px-top-mid">
+      <button type="button" class="dash-btn" id="pxUndoBtn" title="Desfazer (Ctrl+Z)">↶</button>
+      <button type="button" class="dash-btn" id="pxRedoBtn" title="Refazer (Ctrl+Y)">↷</button>
+      <button type="button" class="dash-btn" id="pxGridToggleBtn" data-i18n="px.grid">Grade</button>
+      <button type="button" class="dash-btn" id="pxSymXBtn" data-i18n="px.sym_x">Espelho X</button>
+      <button type="button" class="dash-btn" id="pxSymYBtn" data-i18n="px.sym_y">Espelho Y</button>
+      <button type="button" class="dash-btn" id="pxFitBtn" data-i18n="px.fit">Ajustar</button>
+      <span class="px-zoom-lbl" id="pxZoomLbl">100%</span>
+    </div>
+    <div class="px-top-right">
+      <button type="button" class="dash-btn" id="pxClearBtn" data-i18n="px.clear">Limpar</button>
+      <button type="button" class="dash-btn" id="pxSaveBtn" data-i18n="px.save">Salvar</button>
+      <select id="pxExportScaleSel" class="tcalc-sel px-scale-sel" title="Escala PNG">
+        <option value="1">1×</option>
+        <option value="4">4×</option>
+        <option value="8" selected>8×</option>
+        <option value="16">16×</option>
+      </select>
+      <button type="button" class="dash-btn primary" id="pxExportPngBtn" data-i18n="px.export_png">Exportar PNG</button>
+    </div>
+  </header>
+
+  <div class="px-workspace">
+    <aside class="px-tools">
+      <button type="button" class="px-tool-btn on" data-px-tool="pencil" data-i18n-title="px.tool.pencil" title="Lápis (B)">✏️</button>
+      <button type="button" class="px-tool-btn" data-px-tool="eraser" data-i18n-title="px.tool.eraser" title="Borracha (E)">🧽</button>
+      <button type="button" class="px-tool-btn" data-px-tool="bucket" data-i18n-title="px.tool.bucket" title="Balde (G)">🪣</button>
+      <button type="button" class="px-tool-btn" data-px-tool="eyedropper" data-i18n-title="px.tool.eyedropper" title="Conta-gotas (I)">🧪</button>
+    </aside>
+
+    <main class="px-stage" id="pxStage">
+      <canvas id="pxCanvas"></canvas>
+    </main>
+
+    <aside class="px-sidebar">
+      <div class="px-sec-lbl" data-i18n="px.palette">Paleta</div>
+      <div class="px-active-color-row">
+        <span class="px-active-swatch" id="pxActiveSwatch"></span>
+        <input type="text" id="pxHexInput" class="px-hex-inp" maxlength="7" value="#38bdf8" aria-label="Hex color">
+        <input type="color" id="pxColorPicker" value="#38bdf8" class="px-color-inp" title="Cor personalizada">
+      </div>
+      <div class="px-palette-grid" id="pxPaletteGrid"></div>
+      <div class="px-sec-lbl" data-i18n="px.recent" style="margin-top:8px">Recentes</div>
+      <div class="px-palette-grid" id="pxRecentGrid"></div>
+      <div class="px-cursor-pos" id="pxCursorPos">0, 0</div>
+    </aside>
+  </div>
+</div>
+
+<div id="pxNewModalBackdrop">
+  <div class="dash-modal" role="dialog" aria-modal="true">
+    <div class="dash-modal-title" data-i18n="px.new_title">Novo Pixel Art</div>
+    <label class="px-modal-lbl" data-i18n="px.new_name">Nome do projeto</label>
+    <input type="text" id="pxNewNameInput" placeholder="Sprite 1">
+    <label class="px-modal-lbl" data-i18n="px.new_size" style="margin-top:8px">Tamanho da grade</label>
+    <div class="seg-btns" id="pxSizePresets" style="width:100%;margin-top:4px">
+      <button type="button" data-px-size="16" class="on" style="flex:1">16×16</button>
+      <button type="button" data-px-size="32" style="flex:1">32×32</button>
+      <button type="button" data-px-size="64" style="flex:1">64×64</button>
+      <button type="button" data-px-size="custom" style="flex:1" data-i18n="px.new_custom">Personalizado</button>
+    </div>
+    <div id="pxCustomSizeRow" style="display:none;gap:8px;align-items:center;margin-top:8px">
+      <input type="number" id="pxCustomW" min="4" max="128" value="24" class="cfg-num-inp" style="flex:1">
+      <span style="color:#a1a1aa">×</span>
+      <input type="number" id="pxCustomH" min="4" max="128" value="24" class="cfg-num-inp" style="flex:1">
+    </div>
+    <div class="dash-modal-btns" style="margin-top:14px">
+      <button type="button" class="dash-btn" id="pxNewCancelBtn" data-i18n="exp.cancel_btn">Cancelar</button>
+      <button type="button" class="dash-btn primary" id="pxNewConfirmBtn" data-i18n="px.create">Criar Pixel Art</button>
+    </div>
+  </div>
+</div>
+
 <div id="kbToast"></div>
 <input type="file" id="kbImportFileInput" accept=".json" hidden>
 <input type="file" id="jsonFileInput" accept=".json" hidden>

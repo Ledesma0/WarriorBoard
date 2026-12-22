@@ -42,7 +42,7 @@ def _parse_popout_name():
 
 
 POPOUT_NAME = _parse_popout_name()
-APP_VERSION = "1.7.0"
+APP_VERSION = "1.8.0"
 
 
 def get_app_root() -> Path:
@@ -1633,6 +1633,114 @@ class DesktopApi:
             return self.get_storage_info()
         except Exception as e:
             return {"ok": False, "error": str(e)}
+
+    def _pixel_dir(self) -> Path:
+        p = self._get_save_dir() / "pixelart"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def _sanitize_pixel_name(self, name: str) -> str:
+        stem = Path(str(name or "PixelArt")).stem.strip()
+        stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", stem).strip(" .")
+        return (stem or "PixelArt")[:80] + ".pxart"
+
+    def _list_pixel_files(self) -> list[dict]:
+        out: list[dict] = []
+        pdir = self._pixel_dir()
+        for f in sorted(pdir.glob("*.pxart"), key=lambda x: x.stat().st_mtime, reverse=True):
+            try:
+                raw = json.loads(f.read_text(encoding="utf-8"))
+                out.append({
+                    "name": f.name,
+                    "stem": f.stem,
+                    "mtime": int(f.stat().st_mtime * 1000),
+                    "w": int(raw.get("w", 16)),
+                    "h": int(raw.get("h", 16)),
+                    "thumb": str(raw.get("thumb", ""))[:120000],
+                })
+            except Exception:
+                continue
+        return out
+
+    def pixel_list(self) -> dict:
+        with self._lock:
+            return {"ok": True, "files": self._list_pixel_files()}
+
+    def pixel_load(self, filename: str) -> dict:
+        with self._lock:
+            pdir = self._pixel_dir()
+            target = (pdir / Path(str(filename)).name).resolve()
+            if target.parent != pdir.resolve() or not target.exists():
+                return {"ok": False, "error": "Arquivo Pixel Art não encontrado."}
+            try:
+                data = json.loads(target.read_text(encoding="utf-8"))
+                return {"ok": True, "filename": target.name, "data": data}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
+    def pixel_save(self, filename: str, json_str: str) -> dict:
+        with self._lock:
+            pdir = self._pixel_dir()
+            safe = self._sanitize_pixel_name(filename)
+            target = pdir / safe
+            try:
+                data = json.loads(json_str)
+                if not isinstance(data, dict):
+                    return {"ok": False, "error": "Dados inválidos."}
+                tmp = target.with_suffix(".pxart.tmp")
+                tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                os.replace(tmp, target)
+                return {"ok": True, "filename": safe, "files": self._list_pixel_files()}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
+    def pixel_rename(self, old_filename: str, new_name: str) -> dict:
+        with self._lock:
+            pdir = self._pixel_dir()
+            old_p = (pdir / Path(str(old_filename)).name).resolve()
+            if old_p.parent != pdir.resolve() or not old_p.exists():
+                return {"ok": False, "error": "Arquivo não encontrado."}
+            new_safe = self._sanitize_pixel_name(new_name)
+            new_p = pdir / new_safe
+            if new_p != old_p and new_p.exists():
+                return {"ok": False, "error": "Já existe um projeto com esse nome."}
+            try:
+                if new_p != old_p:
+                    old_p.rename(new_p)
+                return {"ok": True, "filename": new_safe, "files": self._list_pixel_files()}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
+    def pixel_duplicate(self, filename: str) -> dict:
+        with self._lock:
+            pdir = self._pixel_dir()
+            src = (pdir / Path(str(filename)).name).resolve()
+            if src.parent != pdir.resolve() or not src.exists():
+                return {"ok": False, "error": "Arquivo não encontrado."}
+            base = src.stem
+            idx = 1
+            while True:
+                cand = pdir / f"{base} ({idx}).pxart"
+                if not cand.exists():
+                    break
+                idx += 1
+            try:
+                shutil.copy2(src, cand)
+                return {"ok": True, "filename": cand.name, "files": self._list_pixel_files()}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
+    def pixel_delete(self, filename: str) -> dict:
+        with self._lock:
+            pdir = self._pixel_dir()
+            target = (pdir / Path(str(filename)).name).resolve()
+            if target.parent != pdir.resolve() or not target.exists():
+                return {"ok": False, "error": "Arquivo não encontrado."}
+            try:
+                target.unlink()
+                return {"ok": True, "files": self._list_pixel_files()}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
 
     def open_folder_in_explorer(self) -> dict:
         folder = self._get_save_dir()

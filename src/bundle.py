@@ -22,6 +22,7 @@ JS_ORDER = [
     "settings.js",
     "shortcuts.js",
     "linuxtabs.js",
+    "pixelart.js",
 ]
 
 
