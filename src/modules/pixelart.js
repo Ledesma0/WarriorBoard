@@ -2652,10 +2652,29 @@
   }
 
   function pxBuildThumb() {
+    const w = pxState.w, h = pxState.h;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (const layer of pxState.layers) {
+      if (!layer.visible || layer.opacity <= 0) continue;
+      const p = layer.pixels;
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          if (p[row + x] === 0) continue;
+          if (x < x0) x0 = x;
+          if (y < y0) y0 = y;
+          if (x > x1) x1 = x;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return '';
+    const srcW = x1 - x0 + 1;
+    const srcH = y1 - y0 + 1;
     const maxDim = 256;
-    const s = Math.min(16, maxDim / Math.max(pxState.w, pxState.h));
-    const outW = Math.max(1, Math.round(pxState.w * s));
-    const outH = Math.max(1, Math.round(pxState.h * s));
+    const s = Math.min(16, maxDim / Math.max(srcW, srcH));
+    const outW = Math.max(1, Math.round(srcW * s));
+    const outH = Math.max(1, Math.round(srcH * s));
     const c = document.createElement('canvas');
     c.width = outW;
     c.height = outH;
@@ -2670,7 +2689,7 @@
       ctx.save();
       ctx.globalAlpha = layer.opacity;
       ctx.globalCompositeOperation = PX_BLEND_MODES.includes(layer.blendMode) ? layer.blendMode : 'source-over';
-      ctx.drawImage(pxEnsureLayerCanvas(layer), 0, 0, outW, outH);
+      ctx.drawImage(pxEnsureLayerCanvas(layer), x0, y0, srcW, srcH, 0, 0, outW, outH);
       ctx.restore();
     }
     return c.toDataURL('image/png');
